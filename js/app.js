@@ -1,4 +1,4 @@
-/* Révisions STMG : moteur de l'application (onglets, flashcards, QCM, vrai/faux, carte mentale).
+/* 1minecogest : moteur de l'application (onglets, flashcards, QCM, vrai/faux, carte mentale).
    Les contenus sont dans js/chapitres/*.js : on n'a pas besoin de modifier ce fichier pour ajouter un chapitre. */
 {
 const $ = s => document.querySelector(s);
@@ -225,9 +225,9 @@ function next() {
 /* ---------- rendu et navigation ---------- */
 function render() {
   document.body.dataset.tab = tab;
-  document.title = 'Révisions ecogest · ' + TABS[tab];
+  document.title = '1minecogest · ' + TABS[tab];
   $('#screenTitle').textContent = TABS[tab];
-  $('#chapSub').textContent = tab === 'accueil' || tab === 'methode' ? 'Révisions ecogest' : ch.matiere + ' · ' + ch.court;
+  $('#chapSub').textContent = tab === 'accueil' || tab === 'methode' ? '1minecogest' : ch.matiere + ' · ' + ch.court;
   fillSel();
   $('#tools').hidden = !picked; document.body.classList.toggle('nopick', !picked);
   $('#chLab').innerHTML = `<small>${esc(ch.matiere)}</small><b>${esc(ch.titre)}</b>`;

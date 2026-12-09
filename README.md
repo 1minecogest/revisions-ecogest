@@ -1,4 +1,4 @@
-# Révisions STMG
+# 1minecogest
 
 Application web de révision pour la **1re STMG (management)**, à compléter chapitre après chapitre.
 
