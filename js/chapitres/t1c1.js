@@ -83,7 +83,7 @@ window.CHAPITRES.push({
       { p: "Les ==ressources== sont les moyens pour atteindre les objectifs. Elles sont **limitées**." },
       { grid: [
         { t: 'Humaines', c: '#e8467f', d: 'salariés, bénévoles, dirigeants' },
-        { t: 'Financières', c: '#c99400', d: 'apports, emprunts, subventions' },
+        { t: 'Financières', c: '#e09f00', d: 'apports, emprunts, subventions' },
         { t: 'Matérielles', c: '#3b82f6', d: 'locaux, ordinateurs, véhicules' },
         { t: 'Immatérielles', c: '#8b5cf6', d: 'marque, site internet' },
         { t: 'Technologiques', c: '#0aa3b8', d: "brevet, logiciel (font partie de l'immatériel)" }] }] },

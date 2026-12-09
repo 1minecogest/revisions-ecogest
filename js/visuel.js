@@ -92,7 +92,7 @@
       if (draw) {
         g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(-.006); g.translate(-x - w / 2, -y - h / 2);
         round(g, x, y, w, h, 26); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 5; g.strokeStyle = o.c; g.stroke(); g.restore();
-        g.font = `${th}px ${TITLE}`; g.fillStyle = o.c; g.fillText(b.box, x + pad, y + pad + th * .85);
+        g.font = `${th}px ${TITLE}`; g.fillStyle = o.t; g.fillText(b.box, x + pad, y + pad + th * .85);
         rich(g, b.t, x + pad, y + pad + th + f * .4, w - 2 * pad, f, o, true);
       }
       return h;
@@ -109,7 +109,7 @@
           const bx = x + off + j * (cw + gap), by = y + h, c = it.c || o.c;
           round(g, bx, by, cw, rh, 24); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 4; g.strokeStyle = c; g.stroke();
           round(g, bx, by, cw, th + pad * 1.25, [24, 24, 0, 0]); g.globalAlpha = .16; g.fillStyle = c; g.fill(); g.globalAlpha = 1;
-          g.font = `${th}px ${TITLE}`; g.fillStyle = c; g.fillText(it.t, bx + pad, by + pad + th * .82, cw - 2 * pad);
+          g.font = `${th}px ${TITLE}`; g.fillStyle = it.c ? c : o.t; g.fillText(it.t, bx + pad, by + pad + th * .82, cw - 2 * pad);
           rich(g, it.d, bx + pad, by + pad + th + f * .45, cw - 2 * pad, f * .9, o, true);
         });
         h += rh + (r0 + cols < items.length ? gap : 0);
@@ -133,12 +133,12 @@
 
   function slide(cv, ch, s, i, n, fmt, dom, L) {
     const h = FMT[fmt].h, g = cv.getContext('2d'); cv.width = W; cv.height = h;
-    const o = { c: dom.c, hl: dom.hl, r: rnd(ch.id.length * 977 + i * 131 + 7) };
+    const o = { c: dom.c, t: dom.txt || dom.c, hl: dom.hl, r: rnd(ch.id.length * 977 + i * 131 + 7) };
     grid(g, h, dom);
     const M = 84, top = 92, bottom = h - 320;
     // bandeau matière
     g.font = `600 28px ${BODY}`; const tag = (ch.matiere + (ch.q ? ' · Q ' + ch.q : '')).toUpperCase(), tw = g.measureText(tag).width;
-    round(g, M, top - 44, tw + 44, 56, 28); g.fillStyle = dom.c; g.fill(); g.fillStyle = '#fff'; g.fillText(tag, M + 22, top - 6);
+    round(g, M, top - 44, tw + 44, 56, 28); g.fillStyle = dom.c; g.fill(); g.fillStyle = dom.on || '#fff'; g.fillText(tag, M + 22, top - 6);
     if (s.cover) {
       const tsz = fmt === 'tt' ? 118 : 104; g.font = `${tsz}px ${TITLE}`;
       // titre en plusieurs lignes, surligné en entier
@@ -151,7 +151,7 @@
       const big = fmt === 'tt' ? 1.25 : 1;
       y += rich(g, s.sous || ch.theme, M, y, W - 2 * M, 40 * big, { ...o, color: MUTE }, true) + 60 * big;
       if (s.points) s.points.forEach(p => { y += block(g, { li: [p] }, M, y, W - 2 * M, 46 * big, o, true) + 24 * big; });
-      g.font = `600 40px ${BODY}`; g.fillStyle = dom.c; g.fillText('Fiche de révision  →', M, h - 130);
+      g.font = `600 40px ${BODY}`; g.fillStyle = dom.txt || dom.c; g.fillText('Fiche de révision  →', M, h - 130);
     } else {
       // titre de la diapo
       let f = fmt === 'tt' ? 60 : 48, tsz = fmt === 'tt' ? 92 : 80, blocksH, avail;
@@ -172,7 +172,7 @@
       s.blocs.forEach((b, j) => { if (j) y += f * .9; y += block(g, b, M, y, W - 2 * M, f, o, true); });
     }
     g.font = `600 30px ${BODY}`; g.fillStyle = MUTE; g.fillText(`${i + 1}/${n}`, M, h - 60);
-    logo(g, h, dom.c, L);
+    logo(g, h, dom.logo || dom.c, L);
   }
 
   let fmt = 'ig', ready = null, dl;

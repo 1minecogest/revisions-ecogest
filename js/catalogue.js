@@ -3,10 +3,10 @@
    Code couleur « fiches bristol » par FAMILLE de savoirs (et non par matière) :
      rose = management · jaune = sciences de gestion et enseignements spécifiques · bleu = économie · vert = droit
      neutre (kraft) = méthodologie et pages générales (logo dans son rouge d'origine).
-   c : couleur principale (titres, logo) · hl : surligneur · bg / grid : fond très clair et carreaux des fiches */
+   c : couleur principale · txt : couleur du texte (si c est trop clair) · on : texte posé sur c · logo : teinte du logo · hl : surligneur · bg / grid : fond très clair et carreaux des fiches */
 window.DOMAINES = {
   management: { nom: 'Management', c: '#e0417a', hl: '#ff9cc6', bg: '#fff7fa', grid: '#f6dfe9' },
-  gestion: { nom: 'Sciences de gestion', c: '#b98500', hl: '#ffd84a', bg: '#fffcef', grid: '#f2e6bd' },
+  gestion: { nom: 'Sciences de gestion', c: '#f7b500', txt: '#5c4300', on: '#3d2c00', logo: '#f0a800', hl: '#ffd84a', bg: '#fffcee', grid: '#f5e9bf' },
   eco: { nom: 'Économie', c: '#2f6fd6', hl: '#93c3ff', bg: '#f6f9ff', grid: '#dde7f7' },
   droit: { nom: 'Droit', c: '#10915a', hl: '#86dfad', bg: '#f5fbf7', grid: '#d8eee1' },
   neutre: { nom: 'Méthodologie', c: '#e50000', hl: '#ffb8b0', bg: '#fbf9f6', grid: '#ece5db', ui: '#9a7b55' }
@@ -31,4 +31,4 @@ window.CATALOGUE = [
   { id: 'dscg', nom: 'DSCG', avenir: true, matieres: [] }
 ];
 /* couleur de chaque matière = couleur de sa famille (économie-droit : bleu et vert) */
-window.CATALOGUE.forEach(n => n.matieres.forEach(m => { m.c = window.DOMAINES[m.dom].c; if (m.dom2) m.c2 = window.DOMAINES[m.dom2].c; }));
+window.CATALOGUE.forEach(n => n.matieres.forEach(m => { const d = window.DOMAINES[m.dom]; m.c = d.c; m.ct = d.txt || ''; m.on = d.on || ''; if (m.dom2) m.c2 = window.DOMAINES[m.dom2].c; }));
