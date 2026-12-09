@@ -99,13 +99,28 @@ function vReviser() {
 }
 
 
-/* ---------- méthodologie : fiches outils ---------- */
+/* ---------- méthodologie : fiches outils (onglets repliables) ---------- */
+const mOpen = {}, mSub = {};
+const MSUB = { synth: 'Fiche synthétique', detail: 'Méthode détaillée', exemple: 'Exemple corrigé' };
+/* une fiche méthode vue comme un « chapitre » pour le dessin de la fiche synthétique */
+function mChap(f) { return { id: 'm-' + f.id, methode: true, titre: f.titre, matiere: 'Méthodologie', visuel: f.visuel }; }
 function vMethode() {
   const F = window.METHODO || [];
   if (!F.length) return `<div class="empty"><h2>Aucune fiche outil pour l'instant</h2></div>`;
-  return `<p class="sub" style="margin:0 0 14px">Des méthodes pour toutes les matières et tous les chapitres.</p><nav class="mnav">${F.map(f => `<a href="#methode" data-act="mjump" data-id="${esc(f.id)}" style="--c:${f.c}">${esc(f.titre)}</a>`).join('')}</nav>
-  <div class="mfs">${F.map(f => `<article class="panel mf${f.large ? ' wide' : ''}" id="m-${esc(f.id)}" style="--c:${f.c}"><span class="tag" style="--c:${f.c}">${esc(f.niv)}</span><h2>${esc(f.titre)}</h2><p>${esc(f.intro)}</p>
-    <ol class="mst">${f.etapes.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>${mTableau(f)}${mExemple(f)}${f.astuce ? `<p class="mtip"><b>Astuce</b>${esc(f.astuce)}</p>` : ''}</article>`).join('')}</div>`;
+  return `<p class="sub" style="margin:0 0 14px">Les méthodes pour réussir les exercices. Ouvre une fiche pour voir sa version synthétique ou détaillée.</p>
+  <div class="macc">${F.map(f => {
+    const open = !!mOpen[f.id], sub = mSub[f.id] || 'synth';
+    const subs = Object.keys(MSUB).filter(k => k === 'synth' ? f.visuel : k === 'exemple' ? f.exemple : true);
+    const body = sub === 'synth' ? VISUEL.view(mChap(f), 'mv-' + f.id + '-')
+      : sub === 'exemple' ? mExemple(f)
+      : `<p>${esc(f.intro)}</p><ol class="mst">${f.etapes.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>${mTableau(f)}${f.astuce ? `<p class="mtip"><b>Astuce</b>${esc(f.astuce)}</p>` : ''}`;
+    return `<article class="panel mf${open ? ' open' : ''}" id="m-${esc(f.id)}" style="--c:${f.c}">
+      <button class="mhead" data-act="mopen" data-id="${esc(f.id)}" aria-expanded="${open}"><span><span class="tag" style="--c:${f.c}">${esc(f.niv)}</span><b>${esc(f.titre)}</b>${f.resume ? `<small>${esc(f.resume)}</small>` : ''}</span><i aria-hidden="true">${open ? '−' : '+'}</i></button>
+      ${open ? `<div class="seg msub" role="tablist">${subs.map(k => `<button role="tab" class="${k === sub ? 'on' : ''}" aria-selected="${k === sub}" data-act="msub" data-id="${esc(f.id)}" data-sub="${k}">${MSUB[k]}</button>`).join('')}</div><div class="mbody">${body}</div>` : ''}</article>`;
+  }).join('')}</div>`;
+}
+function drawMethode() {
+  (window.METHODO || []).forEach(f => { if (mOpen[f.id] && (mSub[f.id] || 'synth') === 'synth' && f.visuel) VISUEL.draw(mChap(f), (window.DOMAINES || {}).neutre, 'mv-' + f.id + '-'); });
 }
 /* grille de caractérisation (cellules fusionnables) */
 function mTableau(f) {
@@ -118,7 +133,7 @@ function mTableau(f) {
 }
 function mExemple(f) {
   const E = f.exemple; if (!E) return '';
-  return `<h3 class="mh">${esc(E.titre)}</h3><blockquote class="mdoc">${esc(E.doc)}</blockquote>
+  return `<h3 class="mh" style="margin-top:0">${esc(E.titre)}</h3><blockquote class="mdoc">${esc(E.doc)}</blockquote>
     <div class="mtab"><table class="mex"><thead><tr><th>Critère</th><th>Réponse justifiée</th></tr></thead><tbody>${E.lignes.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -279,6 +294,7 @@ function render() {
   $('#view').innerHTML = tab === 'accueil' ? vAccueil() : tab === 'reviser' ? vReviser() : tab === 'methode' ? vMethode() : tab === 'fiche' ? vFiche() : tab === 'schemas' ? vSchemas() : tab === 'visuel' ? VISUEL.view(ch) : tab === 'carte' ? vCarte() : tab === 'flash' ? vFlash() : vQuiz(tab);
   if (tab === 'carte') buildCarte();
   if (tab === 'visuel') VISUEL.draw(ch, domOf(ch));
+  if (tab === 'methode') drawMethode();
 }
 function go(t) { if (!TABS[t]) t = 'accueil'; if (!GEN.includes(t)) picked = true; if (t !== tab) { tab = t; if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); render(); window.scrollTo(0, 0); } }
 
@@ -298,7 +314,8 @@ document.addEventListener('click', e => {
   else if (a === 'ffilter') { fs.filter = id; fs.i = 0; fs.flip = false; }
   else if (a === 'fshuf') { fs.shuffled = !fs.shuffled; fs.order = shuffle(ch.flash.map(f => f.id)); fs.i = 0; fs.flip = false; }
   else if (a === 'freset') { prog.known = []; saveP(); fs.i = 0; }
-  else if (a === 'mjump') { e.preventDefault(); const el = document.getElementById('m-' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  else if (a === 'mopen') mOpen[id] = !mOpen[id];
+  else if (a === 'msub') mSub[id] = b.dataset.sub;
   else if (a === 'niv') { sel0 = { niv: id, mat: null }; store.set('revstmg:sel', sel0); }
   else if (a === 'mat') { sel0.mat = sel0.mat === id ? null : id; store.set('revstmg:sel', sel0); }
   else if (a === 'chap') { loadCh(id); picked = true; if (tab === 'fiche') render(); else go('fiche'); window.scrollTo(0, 0); return; }

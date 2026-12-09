@@ -109,12 +109,7 @@ button:disabled{opacity:.4;cursor:default}
 .chc b{font:600 19px/1.2 Fredoka,sans-serif}
 .chc small{font-size:13px;color:var(--mute)}
 /* méthodologie */
-.mnav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.mnav a{padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:700;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--c) 14%,var(--paper));border:1.5px solid color-mix(in srgb,var(--c) 40%,var(--line))}
-.mfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:start}
 .mf{border-top:6px solid var(--c);scroll-margin-top:110px}
-.mf h2{margin:8px 0 6px}
-.mf>p{margin:0 0 10px}
 .mst{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
 .mst li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 10px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 8%,var(--paper))}
 .mst li::before{content:counter(s);grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font:600 14px Fredoka,sans-serif}
@@ -122,7 +117,16 @@ button:disabled{opacity:.4;cursor:default}
 .mst span{font-size:15px}
 .mtip{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hl) 45%,var(--paper));font-size:15px}
 .mtip b{display:block;font:600 15px Fredoka,sans-serif}
-.mf.wide{grid-column:1/-1}
+.macc{display:grid;gap:14px}
+.mhead{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;min-height:44px}
+.mhead:focus-visible{outline:3px solid var(--c);outline-offset:4px;border-radius:12px}
+.mhead>span{flex:1;display:grid;gap:4px;justify-items:start}
+.mhead b{font:600 21px/1.2 Fredoka,sans-serif}
+.mhead small{color:var(--mute);font-size:14px}
+.mhead i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--c) 15%,var(--paper));font:600 26px/1 Fredoka,sans-serif;font-style:normal;color:var(--c)}
+.mf.open .mhead i{background:var(--c);color:#fff}
+.msub{margin:16px 0 14px;--t:var(--c)}
+.mbody>p:first-child{margin-top:0}
 .mh{font-size:17px;margin:18px 0 8px}
 .mtab{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
 .mtab table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px;line-height:1.35}

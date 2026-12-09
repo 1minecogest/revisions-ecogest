@@ -152,7 +152,7 @@
       const big = fmt === 'tt' ? 1.25 : 1;
       y += rich(g, s.sous || ch.theme, M, y, W - 2 * M, 40 * big, { ...o, color: MUTE }, true) + 60 * big;
       if (s.points) s.points.forEach(p => { y += block(g, { li: [p] }, M, y, W - 2 * M, 46 * big, o, true) + 24 * big; });
-      g.font = `600 40px ${BODY}`; g.fillStyle = dom.txt || dom.c; g.fillText('Fiche de révision  →', M, h - 130);
+      g.font = `600 40px ${BODY}`; g.fillStyle = dom.txt || dom.c; g.fillText((ch.methode ? 'Fiche méthode' : 'Fiche de révision') + '  →', M, h - 130);
     } else {
       // titre de la diapo
       let f = fmt === 'tt' ? 60 : 48, tsz = fmt === 'tt' ? 92 : 80, blocksH, avail;
@@ -180,15 +180,15 @@
   let fmt = 'ig', ready = null, dl;
   const fontsReady = () => ready || (ready = Promise.all([`80px "Bagel Fat One"`, `500 40px Fredoka`, `600 40px Fredoka`, `700 40px Fredoka`].map(f => document.fonts.load(f))).catch(() => {}));
   window.VISUEL = {
-    view(ch) {
+    view(ch, pre = 'vs') {
       if (!ch.visuel) return `<div class="empty"><h2>Pas encore de fiche de révision pour ce chapitre</h2></div>`;
       const n = ch.visuel.length;
-      return `<p class="sub" style="margin:0 0 14px">L'essentiel du chapitre en ${n} images, à faire défiler.</p>
-        <div class="vgrid ${fmt}">${ch.visuel.map((s, i) => `<figure class="vslide"><canvas id="vs${i}" width="1080" height="${FMT[fmt].h}" aria-label="Image ${i + 1} : ${String(s.titre || ch.titre).replace(/[<>"&]/g, '')}"></canvas><figcaption><span>${i + 1}. ${String(s.cover ? 'Couverture' : s.titre).replace(/[<>&]/g, '')}</span></figcaption></figure>`).join('')}</div>`;
+      return `<p class="sub" style="margin:0 0 14px">L'essentiel ${ch.methode ? 'de la méthode' : 'du chapitre'} en ${n} images, à faire défiler.</p>
+        <div class="vgrid ${fmt}">${ch.visuel.map((s, i) => `<figure class="vslide"><canvas id="${pre}${i}" width="1080" height="${FMT[fmt].h}" aria-label="Image ${i + 1} : ${String(s.titre || ch.titre).replace(/[<>"&]/g, '')}"></canvas><figcaption><span>${i + 1}. ${String(s.cover ? 'Couverture' : s.titre).replace(/[<>&]/g, '')}</span></figcaption></figure>`).join('')}</div>`;
     },
-    async draw(ch, dom) {
+    async draw(ch, dom, pre = 'vs') {
       if (!ch.visuel) return; await fontsReady(); const L = await logoReady();
-      ch.visuel.forEach((s, i) => { const cv = document.getElementById('vs' + i); if (cv) slide(cv, ch, s, i, ch.visuel.length, fmt, dom, L); });
+      ch.visuel.forEach((s, i) => { const cv = document.getElementById(pre + i); if (cv) slide(cv, ch, s, i, ch.visuel.length, fmt, dom, L); });
     },
     setFmt(k) { if (FMT[k]) fmt = k; }
   };
