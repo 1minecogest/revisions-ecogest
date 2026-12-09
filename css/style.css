@@ -6,7 +6,7 @@
    LAYOUT rail d'onglets colorés à gauche (barre en bas sur téléphone) ; barre de titre teintée collante ; colonnes qui s'empilent sous 760px */
 :root{color-scheme:light dark;--bg:light-dark(#fffafd,#16121e);--paper:light-dark(#ffffff,#1f1a2b);--ink:light-dark(#2a2140,#f4effc);--mute:light-dark(#6c6383,#b6abcd);--line:light-dark(#ece2f3,#372e4b);--red:light-dark(#d81b60,#ff80ab);--green:light-dark(#0f7a4f,#74e2ad);--hl:light-dark(#ffe680,#6b5a12);--t:#7c4dff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-body[data-tab=accueil]{--t:#c0399b}body[data-tab=methode]{--t:#c98a00}body[data-tab=fiche]{--t:#7c4dff}body[data-tab=visuel]{--t:#d6336c}body[data-tab=schemas]{--t:#2f7fe0}body[data-tab=carte]{--t:#12a061}body[data-tab=flash]{--t:#f07b13}body[data-tab=qcm]{--t:#e91e7a}body[data-tab=vf]{--t:#0a9fb5}
+body[data-tab=accueil]{--t:#c0399b}body[data-tab=methode]{--t:#9a7b55}body[data-tab=fiche]{--t:#7c4dff}body[data-tab=visuel]{--t:#d6336c}body[data-tab=schemas]{--t:#2f7fe0}body[data-tab=carte]{--t:#12a061}body[data-tab=flash]{--t:#f07b13}body[data-tab=qcm]{--t:#e91e7a}body[data-tab=vf]{--t:#0a9fb5}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg)}
 body{color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;margin:0}

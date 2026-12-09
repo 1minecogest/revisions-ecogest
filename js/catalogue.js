@@ -1,22 +1,25 @@
 /* Niveaux et matières proposés sur la page d'accueil.
    Chaque chapitre indique son niveau (niv) et sa matière (mat) avec les identifiants ci-dessous.
-   Code couleur par DOMAINE (et non par matière) :
-     rose  #e8467f = management · vert #12a061 = sciences de gestion et spécialités
-     bleu  #3b82f6 = économie-droit · jaune #c98a00 = méthodologie (onglet commun) */
+   Code couleur « fiches bristol » par FAMILLE de savoirs (et non par matière) :
+     rose = management · jaune = sciences de gestion et spécialités · bleu = économie · vert = droit
+     neutre (kraft) = méthodologie et pages générales (logo dans son rouge d'origine).
+   c : couleur principale (titres, logo) · hl : surligneur · bg / grid : fond très clair et carreaux des fiches */
 window.DOMAINES = {
-  management: { nom: 'Management', c: '#e8467f', hl: '#ff8fbf' },
-  gestion: { nom: 'Sciences de gestion', c: '#12a061', hl: '#7ee0a8' },
-  ecodroit: { nom: 'Économie-droit', c: '#3b82f6', hl: '#8fc2ff' }
+  management: { nom: 'Management', c: '#e0417a', hl: '#ff9cc6', bg: '#fff7fa', grid: '#f6dfe9' },
+  gestion: { nom: 'Sciences de gestion', c: '#b98500', hl: '#ffd84a', bg: '#fffcef', grid: '#f2e6bd' },
+  eco: { nom: 'Économie', c: '#2f6fd6', hl: '#93c3ff', bg: '#f6f9ff', grid: '#dde7f7' },
+  droit: { nom: 'Droit', c: '#10915a', hl: '#86dfad', bg: '#f5fbf7', grid: '#d8eee1' },
+  neutre: { nom: 'Méthodologie', c: '#e50000', hl: '#ffb8b0', bg: '#fbf9f6', grid: '#ece5db', ui: '#9a7b55' }
 };
 window.CATALOGUE = [
   { id: '1re', nom: '1re STMG', matieres: [
     { id: 'management', nom: 'Management', dom: 'management', ico: 'M' },
     { id: 'sdgn', nom: 'Sciences de gestion et numérique', dom: 'gestion', ico: 'SG' },
-    { id: 'eco-droit', nom: 'Économie-droit', dom: 'ecodroit', ico: 'ÉD' }
+    { id: 'eco-droit', nom: 'Économie-droit', dom: 'eco', dom2: 'droit', ico: 'ÉD' }
   ]},
   { id: 'term', nom: 'Terminale STMG', matieres: [
     { id: 'msgn', nom: 'Management, sciences de gestion et numérique', dom: 'management', ico: 'MS' },
-    { id: 'eco-droit', nom: 'Économie-droit', dom: 'ecodroit', ico: 'ÉD' },
+    { id: 'eco-droit', nom: 'Économie-droit', dom: 'eco', dom2: 'droit', ico: 'ÉD' },
     { id: 'gestion-finance', nom: 'Spécialité Gestion et finance', dom: 'gestion', ico: 'GF' },
     { id: 'mercatique', nom: 'Spécialité Mercatique (marketing)', dom: 'gestion', ico: 'MK' },
     { id: 'rhc', nom: 'Spécialité Ressources humaines et communication', dom: 'gestion', ico: 'RH' },
@@ -27,5 +30,5 @@ window.CATALOGUE = [
   { id: 'dcg', nom: 'DCG', avenir: true, matieres: [] },
   { id: 'dscg', nom: 'DSCG', avenir: true, matieres: [] }
 ];
-/* couleur de chaque matière = couleur de son domaine */
-window.CATALOGUE.forEach(n => n.matieres.forEach(m => { m.c = window.DOMAINES[m.dom].c; }));
+/* couleur de chaque matière = couleur de sa famille (économie-droit : bleu et vert) */
+window.CATALOGUE.forEach(n => n.matieres.forEach(m => { m.c = window.DOMAINES[m.dom].c; if (m.dom2) m.c2 = window.DOMAINES[m.dom2].c; }));

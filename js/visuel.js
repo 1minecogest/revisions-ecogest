@@ -5,15 +5,15 @@
    Types de blocs : { p }, { li: [...] }, { box: titre, t }, { duo: [{t, d}, {t, d}] }, { grid: [{t, d, c}] } */
 (function () {
   const W = 1080, FMT = { ig: { h: 1350, nom: 'Instagram (4:5)' }, tt: { h: 1920, nom: 'TikTok (9:16)' } };
-  const INK = '#2b2233', MUTE = '#7a6f80', RED = '#e0262b';
+  const INK = '#2b2233', MUTE = '#7a6f80';
   const TITLE = '"Bagel Fat One", Fredoka, sans-serif', BODY = 'Fredoka, sans-serif';
 
   /* hasard reproductible : le même surlignage à chaque rendu */
   function rnd(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 
-  function grid(g, h) {
-    g.fillStyle = '#fdf8fa'; g.fillRect(0, 0, W, h);
-    g.strokeStyle = '#efdbe5'; g.lineWidth = 2;
+  function grid(g, h, dom) {
+    g.fillStyle = dom.bg; g.fillRect(0, 0, W, h);   // bristol très clair : la lecture reste confortable
+    g.strokeStyle = dom.grid; g.lineWidth = 2;
     for (let x = 27; x < W; x += 54) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
     for (let y = 27; y < h; y += 54) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
   }
@@ -119,29 +119,23 @@
     return 0;
   }
 
-  /* logo provisoire « Une minute d'écogest » (à remplacer par le vrai logo) */
-  function logo(g, h) {
-    g.font = `40px ${TITLE}`; const x = W - 84 - 104 - g.measureText('Une minute').width, y = h - 130;
-    g.save(); g.strokeStyle = RED; g.lineWidth = 4.5; g.lineCap = g.lineJoin = 'round';
-    const bx = x + 10, by = y + 8;   // petit cerveau griffonné
-    g.beginPath();
-    g.moveTo(bx + 8, by + 52); g.bezierCurveTo(bx - 14, by + 44, bx - 8, by + 14, bx + 12, by + 14);
-    g.bezierCurveTo(bx + 14, by - 4, bx + 40, by - 6, bx + 46, by + 6); g.bezierCurveTo(bx + 60, by - 4, bx + 82, by + 8, bx + 76, by + 26);
-    g.bezierCurveTo(bx + 92, by + 34, bx + 86, by + 60, bx + 66, by + 58); g.bezierCurveTo(bx + 58, by + 72, bx + 30, by + 70, bx + 26, by + 58);
-    g.bezierCurveTo(bx + 20, by + 64, bx + 8, by + 62, bx + 8, by + 52); g.stroke();
-    g.beginPath(); g.moveTo(bx + 42, by + 10); g.bezierCurveTo(bx + 30, by + 26, bx + 54, by + 34, bx + 40, by + 52);
-    g.moveTo(bx + 16, by + 30); g.bezierCurveTo(bx + 26, by + 24, bx + 30, by + 40, bx + 22, by + 44);
-    g.moveTo(bx + 62, by + 22); g.bezierCurveTo(bx + 54, by + 32, bx + 74, by + 38, bx + 64, by + 46); g.stroke();
-    g.font = `40px ${TITLE}`; g.fillStyle = RED; g.fillText('Une minute', x + 104, y + 44);
-    g.font = `600 30px ${BODY}`; g.fillStyle = '#8a8490'; g.fillText("d'écogest", x + 106, y + 80);
-    g.restore();
+  /* logo « Une minute d'écogest » : le trait prend la couleur de la famille (rouge d'origine en neutre) */
+  const imgs = {};
+  const loadImg = src => imgs[src] || (imgs[src] = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }));
+  const logoReady = () => window.LOGO ? Promise.all([loadImg(LOGO.trait), loadImg(LOGO.texte)]) : Promise.resolve([]);
+  function logo(g, h, col, L) {
+    if (!L || !L[0]) return;
+    const lh = 280, lw = lh * LOGO.w / LOGO.h, x = W - 56 - lw, y = h - 26 - lh;
+    const c = document.createElement('canvas'); c.width = LOGO.w; c.height = LOGO.h; const k = c.getContext('2d');
+    k.drawImage(L[0], 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, c.width, c.height);
+    g.drawImage(c, x, y, lw, lh); if (L[1]) g.drawImage(L[1], x, y, lw, lh);
   }
 
-  function slide(cv, ch, s, i, n, fmt, dom) {
+  function slide(cv, ch, s, i, n, fmt, dom, L) {
     const h = FMT[fmt].h, g = cv.getContext('2d'); cv.width = W; cv.height = h;
     const o = { c: dom.c, hl: dom.hl, r: rnd(ch.id.length * 977 + i * 131 + 7) };
-    grid(g, h);
-    const M = 84, top = 92, bottom = h - 170;
+    grid(g, h, dom);
+    const M = 84, top = 92, bottom = h - 320;
     // bandeau matière
     g.font = `600 28px ${BODY}`; const tag = (ch.matiere + (ch.q ? ' · Q ' + ch.q : '')).toUpperCase(), tw = g.measureText(tag).width;
     round(g, M, top - 44, tw + 44, 56, 28); g.fillStyle = dom.c; g.fill(); g.fillStyle = '#fff'; g.fillText(tag, M + 22, top - 6);
@@ -157,7 +151,7 @@
       const big = fmt === 'tt' ? 1.25 : 1;
       y += rich(g, s.sous || ch.theme, M, y, W - 2 * M, 40 * big, { ...o, color: MUTE }, true) + 60 * big;
       if (s.points) s.points.forEach(p => { y += block(g, { li: [p] }, M, y, W - 2 * M, 46 * big, o, true) + 24 * big; });
-      g.font = `600 40px ${BODY}`; g.fillStyle = dom.c; g.fillText('Fiche de révision  →', M, bottom - 10);
+      g.font = `600 40px ${BODY}`; g.fillStyle = dom.c; g.fillText('Fiche de révision  →', M, h - 130);
     } else {
       // titre de la diapo
       let f = fmt === 'tt' ? 60 : 48, tsz = fmt === 'tt' ? 92 : 80, blocksH, avail;
@@ -177,8 +171,8 @@
       y += 50 + Math.max(0, (avail - blocksH) * (fmt === 'tt' ? .35 : .2));
       s.blocs.forEach((b, j) => { if (j) y += f * .9; y += block(g, b, M, y, W - 2 * M, f, o, true); });
     }
-    g.font = `600 30px ${BODY}`; g.fillStyle = MUTE; g.fillText(`${i + 1}/${n}`, M, h - 70);
-    logo(g, h);
+    g.font = `600 30px ${BODY}`; g.fillStyle = MUTE; g.fillText(`${i + 1}/${n}`, M, h - 60);
+    logo(g, h, dom.c, L);
   }
 
   let fmt = 'ig', ready = null, dl;
@@ -204,8 +198,8 @@
         <div class="vgrid ${fmt}">${ch.visuel.map((s, i) => `<figure class="vslide"><canvas id="vs${i}" width="1080" height="${FMT[fmt].h}" aria-label="Image ${i + 1} : ${String(s.titre || ch.titre).replace(/[<>"&]/g, '')}"></canvas><figcaption><span>${i + 1}. ${String(s.cover ? 'Couverture' : s.titre).replace(/[<>&]/g, '')}</span><button class="btn ghost" data-act="vone" data-id="${i}">Télécharger</button></figcaption></figure>`).join('')}</div>`;
     },
     async draw(ch, dom) {
-      if (!ch.visuel) return; await fontsReady();
-      ch.visuel.forEach((s, i) => { const cv = document.getElementById('vs' + i); if (cv) slide(cv, ch, s, i, ch.visuel.length, fmt, dom); });
+      if (!ch.visuel) return; await fontsReady(); const L = await logoReady();
+      ch.visuel.forEach((s, i) => { const cv = document.getElementById('vs' + i); if (cv) slide(cv, ch, s, i, ch.visuel.length, fmt, dom, L); });
     },
     setFmt(k) { if (FMT[k]) fmt = k; },
     async one(ch, i) { const cv = document.getElementById('vs' + i); if (cv) return save(cv, `${ch.id}-${fmt === 'ig' ? 'instagram' : 'tiktok'}-${String(i + 1).padStart(2, '0')}.png`); },

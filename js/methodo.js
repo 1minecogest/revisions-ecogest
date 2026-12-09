@@ -1,7 +1,7 @@
 /* Fiches outils de l'onglet Méthodologie (communes à tous les chapitres).
    Une fiche : { id, titre, niv (texte libre), intro, etapes: [[titre, texte], …], astuce } */
 window.METHODO = [
-  { id: 'question', titre: 'Répondre à une question de management', niv: 'STMG', c: '#e8467f',
+  { id: 'question', titre: 'Répondre à une question de management', niv: 'STMG', c: '#9a7b55',
     intro: "Au bac, chaque réponse s'appuie sur le dossier documentaire et sur les notions du cours.",
     etapes: [
       ['Lire la question', "Souligne le verbe de consigne et les mots-clés : ils disent ce qu'on attend et sur quoi."],
@@ -11,7 +11,7 @@ window.METHODO = [
       ['Relire', "Vérifie que tu as bien répondu à la question posée, avec des phrases complètes."]
     ],
     astuce: "Formule type : « D'après l'annexe 2, l'organisation dispose de ressources matérielles, comme ses locaux et ses véhicules. »" },
-  { id: 'consignes', titre: 'Comprendre les verbes de consigne', niv: 'STMG', c: '#3b82f6',
+  { id: 'consignes', titre: 'Comprendre les verbes de consigne', niv: 'STMG', c: '#9a7b55',
     intro: "Le verbe de consigne indique le travail attendu : ne pas le respecter coûte des points.",
     etapes: [
       ['Identifier / repérer', "Nommer l'élément demandé et le relever dans le document, sans long développement."],
@@ -22,7 +22,7 @@ window.METHODO = [
       ['Analyser', "Décomposer une situation en éléments, puis les relier aux notions du cours."]
     ],
     astuce: "Si la question dit « justifier », une réponse sans exemple tiré du document est incomplète." },
-  { id: 'ressources', titre: 'Repérer les ressources dans un document', niv: 'STMG · Thème 1', c: '#f08a24',
+  { id: 'ressources', titre: 'Repérer les ressources dans un document', niv: 'STMG · Thème 1', c: '#9a7b55',
     intro: "Pour classer une ressource, pose-toi les bonnes questions dans l'ordre.",
     etapes: [
       ["C'est une personne ?", 'Ressource humaine (salariés, bénévoles, dirigeants).'],

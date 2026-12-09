@@ -27,17 +27,22 @@ const saveP = () => store.set('revstmg:' + ch.id, prog);
 const chOf = (niv, mat) => CHS.filter(c => c.niv === niv && c.mat === mat);
 const pct = c => { const p = store.get('revstmg:' + c.id) || {}; const k = (p.known || []).filter(id => c.flash.some(f => f.id === id)).length; return Math.round(k / c.flash.length * 100); };
 /* domaine (couleur) d'un chapitre, d'après le catalogue */
-function domOf(c) { const n = CAT.find(x => x.id === c.niv), m = n && n.matieres.find(x => x.id === c.mat); return (window.DOMAINES || {})[m && m.dom] || { c: '#e8467f', hl: '#ff8fbf' }; }
+function domOf(c) {
+  const D = window.DOMAINES || {}, n = CAT.find(x => x.id === c.niv), m = n && n.matieres.find(x => x.id === c.mat);
+  const k = c.dom || (m && m.dom2 ? (/^D/.test(c.q || '') ? m.dom2 : m.dom) : m && m.dom);
+  return D[k] || D.neutre;
+}
 function vAccueil() {
   const N = CAT.find(n => n.id === sel0.niv && !n.avenir) || CAT.find(n => !n.avenir);
   const PR = window.PROGRAMMES || {}, nq = id => (PR[N.id + '/' + id] || []).reduce((t, th) => t + th.q.length, 0);
-  const mats = N.matieres.map(m => { const n = chOf(N.id, m.id).length, q = nq(m.id); return `<button class="mat${sel0.mat === m.id ? ' on' : ''}" style="--c:${m.c}" data-act="mat" data-id="${esc(m.id)}" aria-pressed="${sel0.mat === m.id}"><i>${esc(m.ico)}</i><span><b>${esc(m.nom)}</b><small>${n ? n + ' chapitre' + (n > 1 ? 's' : '') + ' prêt' + (n > 1 ? 's' : '') : 'Chapitres à venir'}${q ? ' · ' + q + ' questions au programme' : ''}</small></span></button>`; }).join('');
+  const mats = N.matieres.map(m => { const n = chOf(N.id, m.id).length, q = nq(m.id); return `<button class="mat${sel0.mat === m.id ? ' on' : ''}" style="--c:${m.c}" data-act="mat" data-id="${esc(m.id)}" aria-pressed="${sel0.mat === m.id}"><i${m.c2 ? ` style="background:linear-gradient(135deg,${m.c} 50%,${m.c2} 50%)"` : ''}>${esc(m.ico)}</i><span><b>${esc(m.nom)}</b><small>${n ? n + ' chapitre' + (n > 1 ? 's' : '') + ' prêt' + (n > 1 ? 's' : '') : 'Chapitres à venir'}${q ? ' · ' + q + ' questions au programme' : ''}</small></span></button>`; }).join('');
   const M = N.matieres.find(m => m.id === sel0.mat), L = M ? chOf(N.id, M.id) : [];
   const card = c => { const p = pct(c); return `<button class="chc" data-act="chap" data-id="${esc(c.id)}"><small>${esc(c.court || c.theme)}</small><b>${esc(c.titre)}</b><span class="kmeter"><i style="width:${p}%"></i></span><small>${p} % des flashcards maîtrisées</small></button>`; };
   let chs = `<p class="sub hint">Choisis une matière pour voir son programme et ses chapitres.</p>`;
   if (M) {
     const plan = PR[N.id + '/' + M.id] || [], seen = new Set();
-    const themes = plan.map(th => `<div class="pth"><h3>${esc(th.t)}</h3><ol class="pq">${th.q.map(([k, t]) => {
+    const DM = window.DOMAINES || {}, thc = th => M.dom2 ? (/^Droit/.test(th.t) ? DM[M.dom2].c : DM[M.dom].c) : M.c;
+    const themes = plan.map(th => `<div class="pth" style="--c:${thc(th)}"><h3>${esc(th.t)}</h3><ol class="pq">${th.q.map(([k, t]) => {
       const cs = L.filter(c => c.q === k); cs.forEach(c => seen.add(c.id));
       return `<li class="${cs.length ? 'ok' : 'soon'}"><span class="pn">${esc(k.replace(/^[DE]/, ''))}</span><div><p>${esc(t)}</p>${cs.length ? `<div class="chg">${cs.map(card).join('')}</div>` : `<em>à venir</em>`}</div></li>`; }).join('')}</ol></div>`).join('');
     const rest = L.filter(c => !seen.has(c.id));
