@@ -1,14 +1,14 @@
 /* Niveaux et matières proposés sur la page d'accueil.
    Chaque chapitre indique son niveau (niv) et sa matière (mat) avec les identifiants ci-dessous.
    Code couleur « fiches bristol » par FAMILLE de savoirs (et non par matière) :
-     rose = management · jaune = sciences de gestion et enseignements spécifiques · bleu = économie · vert = droit
+     palette « pastel doux » (choisie par l'enseignant·e) : rose = management · jaune = sciences de gestion et enseignements spécifiques · bleu = économie · vert = droit
      neutre (kraft) = méthodologie et pages générales (logo dans son rouge d'origine).
    c : couleur principale · txt : couleur du texte (si c est trop clair) · on : texte posé sur c · logo : teinte du logo · hl : surligneur · bg / grid : fond très clair et carreaux des fiches */
 window.DOMAINES = {
   management: { nom: 'Management', c: '#e0417a', hl: '#ff9cc6', bg: '#fff7fa', grid: '#f6dfe9' },
-  gestion: { nom: 'Sciences de gestion', c: '#f7b500', txt: '#5c4300', on: '#3d2c00', logo: '#f0a800', hl: '#ffd84a', bg: '#fffcee', grid: '#f5e9bf' },
-  eco: { nom: 'Économie', c: '#86b8f2', txt: '#1f4f8f', on: '#13335e', logo: '#5f9de6', hl: '#a9cdff', bg: '#f6f9ff', grid: '#dde7f7' },
-  droit: { nom: 'Droit', c: '#86d8ab', txt: '#1b6a43', on: '#0f412a', logo: '#4fbd84', hl: '#a8e9c4', bg: '#f5fbf7', grid: '#d8eee1' },
+  gestion: { nom: 'Sciences de gestion', c: '#f6d365', txt: '#6b5300', on: '#4a3a00', logo: '#e6b520', hl: '#fbe08a', bg: '#fffbea', grid: '#f4e8c2' },
+  eco: { nom: 'Économie', c: '#9cc9f5', txt: '#1f4f8f', on: '#12355e', logo: '#6fa8e8', hl: '#b9d9fb', bg: '#f4f9ff', grid: '#dce8f6' },
+  droit: { nom: 'Droit', c: '#a3d9b8', txt: '#1b6a43', on: '#114a2c', logo: '#6fbf8f', hl: '#bfe8cf', bg: '#f3fbf6', grid: '#d6ede0' },
   neutre: { nom: 'Méthodologie', c: '#e50000', hl: '#ffb8b0', bg: '#fbf9f6', grid: '#ece5db', ui: '#9a7b55' }
 };
 window.CATALOGUE = [
