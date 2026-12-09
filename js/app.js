@@ -5,7 +5,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const CHS = window.CHAPITRES || [];
-const TABS = { accueil: 'Accueil', fiche: 'Récap de cours', schemas: 'Schémas', carte: 'Carte mentale', flash: 'Flashcards', qcm: 'QCM', vf: 'Vrai ou faux' };
+const TABS = { accueil: 'Accueil', fiche: 'Récap de cours', schemas: 'Schémas', carte: 'Carte mentale', flash: 'Flashcards', qcm: 'QCM', vf: 'Vrai ou faux', methode: 'Méthodologie' };
 const SECC = ['#e8467f', '#3b82f6', '#f08a24', '#1fae6a', '#8b5cf6'];
 const CAT = window.CATALOGUE || [];
 let picked = false, ch = CHS[0], tab = 'accueil', sel0 = { niv: (CAT[0] || {}).id, mat: null }, prog = {}, fs = null, qz = null, mmHide = false, mmOpen = {};
@@ -34,6 +34,15 @@ function vAccueil() {
   return `<section class="home"><h2>Que veux-tu réviser ?</h2>
     <div class="niv" role="group" aria-label="Niveau">${CAT.map(n => n.avenir ? `<button class="soon" disabled>${esc(n.nom)}<span>à venir !</span></button>` : `<button class="${n.id === N.id ? 'on' : ''}" data-act="niv" data-id="${esc(n.id)}" aria-pressed="${n.id === N.id}">${esc(n.nom)}</button>`).join('')}</div>
     <div class="mats">${mats}</div>${chs}</section>`;
+}
+
+/* ---------- méthodologie : fiches outils ---------- */
+function vMethode() {
+  const F = window.METHODO || [];
+  if (!F.length) return `<div class="empty"><h2>Aucune fiche outil pour l'instant</h2></div>`;
+  return `<p class="sub" style="margin:0 0 14px">Des méthodes pour toutes les matières et tous les chapitres.</p><nav class="mnav">${F.map(f => `<a href="#methode" data-act="mjump" data-id="${esc(f.id)}" style="--c:${f.c}">${esc(f.titre)}</a>`).join('')}</nav>
+  <div class="mfs">${F.map(f => `<article class="panel mf" id="m-${esc(f.id)}" style="--c:${f.c}"><span class="tag" style="--c:${f.c}">${esc(f.niv)}</span><h2>${esc(f.titre)}</h2><p>${esc(f.intro)}</p>
+    <ol class="mst">${f.etapes.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>${f.astuce ? `<p class="mtip"><b>Astuce</b>${esc(f.astuce)}</p>` : ''}</article>`).join('')}</div>`;
 }
 
 /* ---------- récap de cours ---------- */
@@ -132,7 +141,7 @@ function startQuiz(kind, n) {
 function vQuizStart(kind) {
   const bank = kind === 'qcm' ? ch.qcm : ch.vf, best = kind === 'qcm' ? prog.qBest : prog.vBest, last = kind === 'qcm' ? prog.qLast : prog.vLast;
   return `<div class="qz"><section class="qcard"><h2>${kind === 'qcm' ? 'QCM : une seule bonne réponse' : 'Vrai ou faux ?'}</h2>
-    <p>${kind === 'qcm' ? `${bank.length} questions sur le chapitre. Les réponses sont mélangées à chaque partie, et la bonne n'est jamais la plus longue : lis vraiment chaque proposition !` : `${bank.length} affirmations sur le chapitre. Après chaque réponse, la correction t'explique pourquoi.`}</p>
+    <p>${kind === 'qcm' ? `${bank.length} questions sur le chapitre. Une seule réponse est juste : lis attentivement chaque proposition avant de choisir.` : `${bank.length} affirmations sur le chapitre. Après chaque réponse, la correction t'explique pourquoi.`}</p>
     ${best ? `<p class="sub">Meilleur score : <b>${best.s}/${best.n}</b>${last ? ` · dernière partie : ${last.s}/${last.n}` : ''}</p>` : ''}
     <div class="row"><button data-act="qstart" data-id="${kind}" data-n="10">10 questions</button><button class="ghost" data-act="qstart" data-id="${kind}" data-n="${bank.length}">Tout le chapitre (${bank.length})</button></div></section></div>`;
 }
@@ -183,17 +192,17 @@ function render() {
   document.body.dataset.tab = tab;
   document.title = 'Révisions ecogest · ' + TABS[tab];
   $('#screenTitle').textContent = TABS[tab];
-  $('#chapSub').textContent = tab === 'accueil' ? 'Révisions ecogest' : ch.matiere + ' · ' + ch.court;
+  $('#chapSub').textContent = tab === 'accueil' || tab === 'methode' ? 'Révisions ecogest' : ch.matiere + ' · ' + ch.court;
   fillSel();
   $('#tools').hidden = !picked; document.body.classList.toggle('nopick', !picked);
   $('#chLab').innerHTML = `<small>${esc(ch.matiere)}</small><b>${esc(ch.titre)}</b>`;
   document.querySelectorAll('.tabs a').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   const band = $('#band'); band.hidden = tab !== 'fiche';
   if (tab === 'fiche') { $('#bandTheme').textContent = ch.matiere + ' · ' + ch.theme; $('#bandTitle').textContent = ch.titre; $('#bandIntro').textContent = ch.intro; $('#kpis').innerHTML = kpis(); }
-  $('#view').innerHTML = tab === 'accueil' ? vAccueil() : tab === 'fiche' ? vFiche() : tab === 'schemas' ? vSchemas() : tab === 'carte' ? vCarte() : tab === 'flash' ? vFlash() : vQuiz(tab);
+  $('#view').innerHTML = tab === 'accueil' ? vAccueil() : tab === 'methode' ? vMethode() : tab === 'fiche' ? vFiche() : tab === 'schemas' ? vSchemas() : tab === 'carte' ? vCarte() : tab === 'flash' ? vFlash() : vQuiz(tab);
   if (tab === 'carte') buildCarte();
 }
-function go(t) { if (!TABS[t]) t = 'accueil'; if (t !== 'accueil') picked = true; if (t !== tab) { tab = t; if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); render(); window.scrollTo(0, 0); } }
+function go(t) { if (!TABS[t]) t = 'accueil'; if (t !== 'accueil' && t !== 'methode') picked = true; if (t !== tab) { tab = t; if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); render(); window.scrollTo(0, 0); } }
 
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
@@ -211,6 +220,7 @@ document.addEventListener('click', e => {
   else if (a === 'ffilter') { fs.filter = id; fs.i = 0; fs.flip = false; }
   else if (a === 'fshuf') { fs.shuffled = !fs.shuffled; fs.order = shuffle(ch.flash.map(f => f.id)); fs.i = 0; fs.flip = false; }
   else if (a === 'freset') { prog.known = []; saveP(); fs.i = 0; }
+  else if (a === 'mjump') { e.preventDefault(); const el = document.getElementById('m-' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   else if (a === 'niv') { sel0 = { niv: id, mat: null }; store.set('revstmg:sel', sel0); }
   else if (a === 'mat') { sel0.mat = sel0.mat === id ? null : id; store.set('revstmg:sel', sel0); }
   else if (a === 'chap') { loadCh(id); picked = true; if (tab === 'fiche') render(); else go('fiche'); window.scrollTo(0, 0); return; }
@@ -238,7 +248,7 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('hashchange', () => go(location.hash.slice(1)));
 const sel = $('#chapSel');
-function fillSel() { const L = CHS.filter(c => c.niv === ch.niv && c.mat === ch.mat); sel.innerHTML = L.map(c => `<option value="${esc(c.id)}">${esc(c.court)}</option>`).join(''); sel.value = ch.id; sel.hidden = tab === 'accueil' || L.length < 2; }
+function fillSel() { const L = CHS.filter(c => c.niv === ch.niv && c.mat === ch.mat); sel.innerHTML = L.map(c => `<option value="${esc(c.id)}">${esc(c.court)}</option>`).join(''); sel.value = ch.id; sel.hidden = tab === 'accueil' || tab === 'methode' || L.length < 2; }
 sel.addEventListener('change', () => { loadCh(sel.value); render(); });
 const ro = new ResizeObserver(() => { if (tab === 'carte') drawLinks(); });
 ro.observe(document.body);
@@ -247,6 +257,6 @@ loadCh(store.get('revstmg:ch'));
 { const v = store.get('revstmg:sel'); if (v && CAT.some(n => n.id === v.niv)) sel0 = v; else sel0 = { niv: ch.niv, mat: ch.mat }; }
 sel.value = ch.id;
 tab = TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'accueil';
-picked = tab !== 'accueil';
+picked = tab !== 'accueil' && tab !== 'methode';
 render();
 }
