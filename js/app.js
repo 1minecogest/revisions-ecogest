@@ -54,7 +54,7 @@ function vAccueil() {
   const intro = `<section class="ifiche" style="--fc:${N2.c};--fh:${N2.hl};--fbg:${N2.bg};--fg:${N2.grid}">
     <span class="itag">Présentation</span>
     <h2><span class="hl">Bienvenue sur 1minecogest !</span></h2>
-    <p class="ilead">Ton espace pour réviser les <span class="hl">disciplines rattachées à l'économie-gestion</span>, du lycée jusqu'aux études supérieures. Tout suit le <b>programme officiel</b>.</p>
+    <p class="ilead">Ton espace pour réviser les <span class="hl">disciplines rattachées à l'économie-gestion</span>, du lycée jusqu'aux études supérieures. Tout suit les <b>programmes officiels</b>.</p>
     <div class="iboxes">
       <div class="ibox"><h3>Qui sommes-nous ?</h3><p>${esc(window.PRESENTATION || "Présentation de l'équipe à compléter.")}</p></div>
       <div class="ibox"><h3>Revoir les notions</h3><ul><li>le <span class="hl">récap de cours</span> de chaque chapitre</li><li>une <span class="hl">fiche de révision</span> visuelle</li><li>des <b>schémas</b> et une <b>carte mentale</b></li></ul></div>
