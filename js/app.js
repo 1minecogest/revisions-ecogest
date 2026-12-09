@@ -5,21 +5,36 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const CHS = window.CHAPITRES || [];
-const TABS = { fiche: 'Récap de cours', schemas: 'Schémas', carte: 'Carte mentale', flash: 'Flashcards', qcm: 'QCM', vf: 'Vrai ou faux' };
+const TABS = { accueil: 'Accueil', fiche: 'Récap de cours', schemas: 'Schémas', carte: 'Carte mentale', flash: 'Flashcards', qcm: 'QCM', vf: 'Vrai ou faux' };
 const SECC = ['#e8467f', '#3b82f6', '#f08a24', '#1fae6a', '#8b5cf6'];
-let ch = CHS[0], tab = 'fiche', prog = {}, fs = null, qz = null, mmHide = false, mmOpen = {};
+const CAT = window.CATALOGUE || [];
+let ch = CHS[0], tab = 'accueil', sel0 = { niv: (CAT[0] || {}).id, mat: null }, prog = {}, fs = null, qz = null, mmHide = false, mmOpen = {};
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 function loadCh(id) {
   ch = CHS.find(c => c.id === id) || CHS[0];
+  sel0 = { niv: ch.niv, mat: ch.mat };
   prog = store.get('revstmg:' + ch.id) || {};
   prog.known = (prog.known || []).filter(id => ch.flash.some(f => f.id === id));
   fs = null; qz = null; mmOpen = {};
   store.set('revstmg:ch', ch.id);
 }
 const saveP = () => store.set('revstmg:' + ch.id, prog);
+
+/* ---------- accueil : choix du niveau et de la matière ---------- */
+const chOf = (niv, mat) => CHS.filter(c => c.niv === niv && c.mat === mat);
+const pct = c => { const p = store.get('revstmg:' + c.id) || {}; const k = (p.known || []).filter(id => c.flash.some(f => f.id === id)).length; return Math.round(k / c.flash.length * 100); };
+function vAccueil() {
+  const N = CAT.find(n => n.id === sel0.niv) || CAT[0];
+  const mats = N.matieres.map(m => { const n = chOf(N.id, m.id).length; return `<button class="mat${sel0.mat === m.id ? ' on' : ''}" style="--c:${m.c}" data-act="mat" data-id="${esc(m.id)}" ${n ? '' : 'disabled'} aria-pressed="${sel0.mat === m.id}"><i>${esc(m.ico)}</i><span><b>${esc(m.nom)}</b><small>${n ? n + ' chapitre' + (n > 1 ? 's' : '') : 'Aucun chapitre pour l’instant'}</small></span></button>`; }).join('');
+  const M = N.matieres.find(m => m.id === sel0.mat), L = M ? chOf(N.id, M.id) : [];
+  const chs = M ? `<section class="chl" style="--c:${M.c}"><h2>${esc(M.nom)} · ${esc(N.nom)}</h2><div class="chg">${L.map(c => { const p = pct(c); return `<button class="chc" data-act="chap" data-id="${esc(c.id)}"><small>${esc(c.theme)}</small><b>${esc(c.titre)}</b><span class="kmeter"><i style="width:${p}%"></i></span><small>${p} % des flashcards maîtrisées</small></button>`; }).join('')}</div></section>` : `<p class="sub hint">Choisis une matière pour voir ses chapitres.</p>`;
+  return `<section class="home"><h2>Que veux-tu réviser ?</h2>
+    <div class="niv" role="group" aria-label="Niveau">${CAT.map(n => `<button class="${n.id === N.id ? 'on' : ''}" data-act="niv" data-id="${esc(n.id)}" aria-pressed="${n.id === N.id}">${esc(n.nom)}</button>`).join('')}</div>
+    <div class="mats">${mats}</div>${chs}</section>`;
+}
 
 /* ---------- récap de cours ---------- */
 function kpis() {
@@ -168,14 +183,15 @@ function render() {
   document.body.dataset.tab = tab;
   document.title = 'Révisions ecogest · ' + TABS[tab];
   $('#screenTitle').textContent = TABS[tab];
-  $('#chapSub').textContent = ch.matiere + ' · ' + ch.court;
+  $('#chapSub').textContent = tab === 'accueil' ? 'Révisions ecogest · STMG' : ch.matiere + ' · ' + ch.court;
+  fillSel();
   document.querySelectorAll('.tabs a').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   const band = $('#band'); band.hidden = tab !== 'fiche';
   if (tab === 'fiche') { $('#bandTheme').textContent = ch.matiere + ' · ' + ch.theme; $('#bandTitle').textContent = ch.titre; $('#bandIntro').textContent = ch.intro; $('#kpis').innerHTML = kpis(); }
-  $('#view').innerHTML = tab === 'fiche' ? vFiche() : tab === 'schemas' ? vSchemas() : tab === 'carte' ? vCarte() : tab === 'flash' ? vFlash() : vQuiz(tab);
+  $('#view').innerHTML = tab === 'accueil' ? vAccueil() : tab === 'fiche' ? vFiche() : tab === 'schemas' ? vSchemas() : tab === 'carte' ? vCarte() : tab === 'flash' ? vFlash() : vQuiz(tab);
   if (tab === 'carte') buildCarte();
 }
-function go(t) { if (!TABS[t]) t = 'fiche'; if (t !== tab) { tab = t; if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); render(); window.scrollTo(0, 0); } }
+function go(t) { if (!TABS[t]) t = 'accueil'; if (t !== tab) { tab = t; if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); render(); window.scrollTo(0, 0); } }
 
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
@@ -193,6 +209,9 @@ document.addEventListener('click', e => {
   else if (a === 'ffilter') { fs.filter = id; fs.i = 0; fs.flip = false; }
   else if (a === 'fshuf') { fs.shuffled = !fs.shuffled; fs.order = shuffle(ch.flash.map(f => f.id)); fs.i = 0; fs.flip = false; }
   else if (a === 'freset') { prog.known = []; saveP(); fs.i = 0; }
+  else if (a === 'niv') { sel0 = { niv: id, mat: null }; store.set('revstmg:sel', sel0); }
+  else if (a === 'mat') { sel0.mat = sel0.mat === id ? null : id; store.set('revstmg:sel', sel0); }
+  else if (a === 'chap') { loadCh(id); go('fiche'); return; }
   else if (a === 'qstart') startQuiz(id, +b.dataset.n);
   else if (a === 'qredo') { const errs = qz.items.filter((it, j) => !it.opts[qz.ans[j]].ok); qz = { kind: qz.kind, items: shuffle(errs).map(it => ({ ...it, opts: qz.kind === 'qcm' ? shuffle(it.opts) : it.opts })), i: 0, ans: errs.map(() => null), done: false }; }
   else if (a === 'qans') { answer(+id); return; }
@@ -217,13 +236,14 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('hashchange', () => go(location.hash.slice(1)));
 const sel = $('#chapSel');
-sel.innerHTML = CHS.map(c => `<option value="${esc(c.id)}">${esc(c.court)}</option>`).join('');
+function fillSel() { const L = CHS.filter(c => c.niv === ch.niv && c.mat === ch.mat); sel.innerHTML = L.map(c => `<option value="${esc(c.id)}">${esc(c.court)}</option>`).join(''); sel.value = ch.id; sel.hidden = tab === 'accueil' || L.length < 2; }
 sel.addEventListener('change', () => { loadCh(sel.value); render(); });
 const ro = new ResizeObserver(() => { if (tab === 'carte') drawLinks(); });
 ro.observe(document.body);
 if (document.fonts) document.fonts.ready.then(() => { if (tab === 'carte') drawLinks(); });
 loadCh(store.get('revstmg:ch'));
+{ const v = store.get('revstmg:sel'); if (v && CAT.some(n => n.id === v.niv)) sel0 = v; else sel0 = { niv: ch.niv, mat: ch.mat }; }
 sel.value = ch.id;
-tab = TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'fiche';
+tab = TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'accueil';
 render();
 }

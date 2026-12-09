@@ -6,6 +6,8 @@
 window.CHAPITRES = window.CHAPITRES || [];
 window.CHAPITRES.push({
   id: 't1c1',
+  niv: '1re',
+  mat: 'management',
   matiere: 'Management · 1re STMG',
   theme: 'Thème 1 : À la rencontre du management des organisations',
   court: 'Ch. 1 · Action collective',
