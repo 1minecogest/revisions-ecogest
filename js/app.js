@@ -166,7 +166,7 @@ function next() {
 /* ---------- rendu et navigation ---------- */
 function render() {
   document.body.dataset.tab = tab;
-  document.title = 'Révisions STMG · ' + TABS[tab];
+  document.title = 'Révisions ecogest · ' + TABS[tab];
   $('#screenTitle').textContent = TABS[tab];
   $('#chapSub').textContent = ch.matiere + ' · ' + ch.court;
   document.querySelectorAll('.tabs a').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
