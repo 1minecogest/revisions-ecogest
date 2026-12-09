@@ -28,17 +28,17 @@ window.METHODO = [
       { titre: 'Étape 2 : la grille (1/2)', blocs: [
         { table: { head: ['Critère', 'Ce que je note'], rows: [
           ['Type', 'privée · publique · OSC'],
-          ['But', 'lucratif ou ==non lucratif=='],
+          ['But', 'lucratif ou non lucratif'],
           ['Finalités', 'économique · sociale · sociétale · intérêt général'],
           ['Secteur', 'privé ou public'],
-          ['Activité', 'biens ou services · ==marchande== ou non'],
+          ['Activité', 'biens ou services · marchande ou non'],
           ["Secteur d'activité", 'primaire · secondaire · tertiaire'],
           ['Statut juridique', 'SA, SARL · administration · association']] } }] },
       { titre: 'Étape 2 : la grille (2/2)', blocs: [
         { table: { head: ['Critère', 'Ce que je note'], rows: [
           ['Taille', 'TPE · PME · ETI · GE'],
           ['Champ géographique', 'local · régional · national · international'],
-          ['Nationalité', 'pays du ==siège social=='],
+          ['Nationalité', 'pays du siège social'],
           ['Ressources', 'humaines · financières · matérielles · immatérielles · technologiques']] } }] },
       { titre: 'Focus sur les ressources', blocs: [
         { li: [
@@ -53,8 +53,7 @@ window.METHODO = [
           { t: 'TPE', d: 'moins de ==10== salariés' },
           { t: 'PME', d: 'de 10 à ==249== salariés' },
           { t: 'ETI', d: 'de 250 à ==4 999== salariés' },
-          { t: 'GE', d: '==5 000== salariés ou plus' }] },
-        { p: "Pour une **association** : nombre d'==adhérents==, de bénévoles, d'actions menées." }] },
+          { t: 'GE', d: '==5 000== salariés ou plus' }] }] },
       { titre: 'Les pièges à éviter', blocs: [
         { li: [
           "Confondre **secteur** (privé / public) et **secteur d'activité** (primaire…).",
@@ -62,10 +61,9 @@ window.METHODO = [
           "Oublier de ==chiffrer== (effectif, montants).",
           "Inventer : si l'info manque, écris ==« non précisé »==.",
           "**Collaborateurs = salariés**. Ce ne sont **pas** des actionnaires, et les clients ne sont pas des ressources humaines.",
-          "Le ==chiffre d'affaires== n'est **pas** une ressource financière.",
           "Entreprise privée : n'oublie pas la ==finalité économique==.",
           "Utilise toujours les ==chiffres les plus récents==, sauf consigne contraire.",
-          "Donne toujours ==l'unité== : « capital : 635 » ne veut rien dire, écris « 635 millions d'euros »."] }] }
+          "Donne toujours ==l'unité== indiquée dans le document : « capital : 635 » ne veut rien dire (635 € ? 635 millions d'euros ?)."] }] }
     ],
     intro: "« Caractériser », c'est décrire une organisation avec les critères du cours, en justifiant chaque réponse par un élément du document. Une réponse sans preuve tirée de l'annexe ne rapporte pas tous les points.",
     etapes: [
