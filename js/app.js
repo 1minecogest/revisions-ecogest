@@ -1,0 +1,229 @@
+/* Révisions STMG : moteur de l'application (onglets, flashcards, QCM, vrai/faux, carte mentale).
+   Les contenus sont dans js/chapitres/*.js : on n'a pas besoin de modifier ce fichier pour ajouter un chapitre. */
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const CHS = window.CHAPITRES || [];
+const TABS = { fiche: 'Récap de cours', schemas: 'Schémas', carte: 'Carte mentale', flash: 'Flashcards', qcm: 'QCM', vf: 'Vrai ou faux' };
+const SECC = ['#e8467f', '#3b82f6', '#f08a24', '#1fae6a', '#8b5cf6'];
+let ch = CHS[0], tab = 'fiche', prog = {}, fs = null, qz = null, mmHide = false, mmOpen = {};
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+function loadCh(id) {
+  ch = CHS.find(c => c.id === id) || CHS[0];
+  prog = store.get('revstmg:' + ch.id) || {};
+  prog.known = (prog.known || []).filter(id => ch.flash.some(f => f.id === id));
+  fs = null; qz = null; mmOpen = {};
+  store.set('revstmg:ch', ch.id);
+}
+const saveP = () => store.set('revstmg:' + ch.id, prog);
+
+/* ---------- récap de cours ---------- */
+function kpis() {
+  const n = ch.flash.length, k = prog.known.length;
+  const K = (go, c, big, lbl, pct) => `<button class="kpi" style="--k:${c}" data-go="${go}"><b>${big}</b><span>${lbl}</span>${pct != null ? `<span class="kmeter"><i style="width:${pct}%"></i></span>` : ''}</button>`;
+  const sc = (b, t) => b ? `${b.s}/${b.n}` : '–';
+  return K('flash', '#f07b13', `${k}/${n}`, 'flashcards maîtrisées', Math.round(k / n * 100))
+    + K('qcm', '#e91e7a', sc(prog.qBest), prog.qBest ? 'meilleur score au QCM' : `QCM : ${ch.qcm.length} questions`, prog.qBest ? Math.round(prog.qBest.s / prog.qBest.n * 100) : null)
+    + K('vf', '#0a9fb5', sc(prog.vBest), prog.vBest ? 'meilleur score en vrai/faux' : `Vrai/faux : ${ch.vf.length} affirmations`, prog.vBest ? Math.round(prog.vBest.s / prog.vBest.n * 100) : null)
+    + K('carte', '#12a061', '5', 'branches dans la carte mentale', null);
+}
+function vFiche() {
+  const secs = ch.sections.map((s, i) => `<section class="panel sec" style="--k:${SECC[i % SECC.length]}"><h2><em>${esc(s.n)}.</em> ${esc(s.t)}</h2>
+    ${s.parts.map(p => `<div class="part">${p.t ? `<h3>${esc(p.t)}</h3>` : ''}${p.html}</div>`).join('')}
+    ${i === ch.sections.length - 1 && ch.ressources ? `<div class="res">${ch.ressources.map(r => `<div class="resr" style="--c:${r.c}"><b>${esc(r.n)}</b><div>${esc(r.d)}<small>Ex. : ${esc(r.ex)}</small></div></div>`).join('')}</div>` : ''}
+  </section>`).join('');
+  return `<div class="cols"><div>${secs}</div><aside class="stackv">
+    <section class="panel tint"><h2>L'essentiel en ${ch.essentiel.length} phrases</h2><ol class="ess">${ch.essentiel.map(e => `<li><span>${esc(e)}</span></li>`).join('')}</ol></section>
+    <section class="panel"><h2>Vocabulaire</h2><dl class="voc">${ch.vocab.map(v => `<div><dt>${esc(v.m)}</dt><dd>${esc(v.d)}</dd></div>`).join('')}</dl></section>
+    <section class="panel"><h2>Capacité et notions</h2><p style="margin-top:0"><b>Capacité :</b> ${esc(ch.capacite)}</p><div class="chips">${ch.notions.map(n => `<span class="tag">${esc(n)}</span>`).join('')}</div></section>
+  </aside></div>`;
+}
+
+/* ---------- schémas ---------- */
+function vSchemas() {
+  const f = (window.SCHEMAS || {})[ch.id];
+  return f ? f(ch) : `<div class="empty"><h2>Pas encore de schéma pour ce chapitre</h2></div>`;
+}
+
+/* ---------- carte mentale ---------- */
+function vCarte() {
+  return `<div class="mmbar"><p class="sub" style="margin:0;max-width:60ch">${mmHide ? 'Mode révision : récite chaque branche dans ta tête, puis touche son titre pour vérifier.' : 'Toute la leçon sur une page. Passe en mode révision pour cacher les détails et t’interroger.'}</p>
+    <div class="seg"><button class="${mmHide ? '' : 'on'}" data-act="mmmode" data-id="0">Tout afficher</button><button class="${mmHide ? 'on' : ''}" data-act="mmmode" data-id="1">Mode révision</button></div></div>
+    <div class="mm" id="mm"><svg class="mml" id="mml" aria-hidden="true"></svg><div class="mms"></div><div class="mmc" id="mmc">${ch.carte.centre.map(esc).join('<br>')}</div><div class="mms"></div></div>`;
+}
+/* place les branches en alternance gauche / droite, puis trace les liens */
+function buildCarte() {
+  const mm = $('#mm'); if (!mm) return;
+  const C = ch.carte, sides = mm.querySelectorAll('.mms');
+  const html = (b, i) => {
+    const shown = !mmHide || mmOpen[i];
+    return `<div class="mmb" style="--c:${b.c}" data-b="${i}"><button class="mmh" data-act="mmt" data-id="${i}" aria-expanded="${shown}">${esc(b.t)}</button>
+      ${shown ? `<ul class="mmk">${b.f.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : `<span class="mmq">${b.f.length} idées à retrouver</span>`}</div>`;
+  };
+  sides[0].innerHTML = C.branches.map((b, i) => i % 2 === 0 ? html(b, i) : '').join('');
+  sides[1].innerHTML = C.branches.map((b, i) => i % 2 === 1 ? html(b, i) : '').join('');
+  drawLinks();
+}
+function drawLinks() {
+  const mm = $('#mm'), svg = $('#mml'); if (!mm || !svg) return;
+  const R = mm.getBoundingClientRect(), c = $('#mmc').getBoundingClientRect();
+  if (getComputedStyle(mm).gridTemplateColumns.split(' ').length < 3) { svg.innerHTML = ''; return; }
+  svg.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`);
+  const cy = c.top + c.height / 2 - R.top;
+  svg.innerHTML = [...mm.querySelectorAll('.mmh')].map(h => {
+    const r = h.getBoundingClientRect(), left = r.right < c.left;
+    const x1 = (left ? c.left : c.right) - R.left, x2 = (left ? r.right : r.left) - R.left, y2 = r.top + r.height / 2 - R.top, mx = (x1 + x2) / 2;
+    const col = h.parentElement.style.getPropertyValue('--c');
+    return `<path d="M${x1} ${cy} C${mx} ${cy} ${mx} ${y2} ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
+  }).join('');
+}
+
+/* ---------- flashcards ---------- */
+function deck() {
+  const ids = ch.flash.map(f => f.id).filter(id => fs.filter === 'all' || !prog.known.includes(id));
+  return fs.shuffled ? fs.order.filter(id => ids.includes(id)) : ids;
+}
+function vFlash() {
+  if (!fs) fs = { i: 0, flip: false, filter: 'all', shuffled: false, order: ch.flash.map(f => f.id) };
+  const d = deck(), n = ch.flash.length, k = prog.known.length;
+  if (fs.i >= d.length) fs.i = 0;
+  const top = `<div class="fcbar"><div class="seg"><button class="${fs.filter === 'all' ? 'on' : ''}" data-act="ffilter" data-id="all">Toutes (${n})</button><button class="${fs.filter === 'todo' ? 'on' : ''}" data-act="ffilter" data-id="todo">À revoir (${n - k})</button></div>
+    <div class="row"><button class="ghost" data-act="fshuf">${fs.shuffled ? 'Ordre du cours' : 'Mélanger'}</button>${k ? `<button class="ghost" data-act="freset">Remettre à zéro</button>` : ''}</div></div>
+    <div class="meter" title="${k} cartes maîtrisées sur ${n}"><i style="width:${k / n * 100}%"></i></div><p class="sub" style="margin:-6px 0 0">${k} / ${n} cartes maîtrisées</p>`;
+  if (!d.length) return `<div class="fc">${top}<div class="empty"><h2>Bravo, tout est maîtrisé !</h2><p>Repasse sur « Toutes » pour un dernier tour, ou teste-toi avec le QCM.</p><button data-go="qcm">Faire le QCM</button></div></div>`;
+  const c = ch.flash.find(f => f.id === d[fs.i]), known = prog.known.includes(c.id);
+  return `<div class="fc">${top}
+    <button class="card${fs.flip ? ' flip' : ''}" id="card" data-act="flip" aria-label="Retourner la carte"><div class="inner">
+      <div class="face fr"><small>${esc(c.r)} · ${fs.i + 1} / ${d.length}${known ? ' · maîtrisée ✓' : ''}</small><div class="q">${esc(c.q)}</div><small>Touche la carte (ou Espace) pour voir la réponse</small></div>
+      <div class="face bk"><small>${esc(c.q)}</small><div class="a">${esc(c.a)}</div><small>Tu la savais ?</small></div>
+    </div></button>
+    <div class="fcbtn"><button class="ghost" data-act="fprev" aria-label="Carte précédente">←</button><button class="ko" data-act="fko">À revoir</button><button class="ok" data-act="fok">Je sais ✓</button><button class="ghost" data-act="fnext" aria-label="Carte suivante">→</button></div>
+  </div>`;
+}
+function fMove(dir) { const d = deck(); fs.flip = false; fs.i = d.length ? (fs.i + dir + d.length) % d.length : 0; }
+
+/* ---------- QCM et vrai/faux ---------- */
+function startQuiz(kind, n) {
+  const bank = kind === 'qcm' ? ch.qcm : ch.vf;
+  const items = shuffle(bank).slice(0, n).map(x => kind === 'qcm'
+    ? { q: x.q, e: x.e, opts: shuffle([{ t: x.c, ok: true }, ...x.d.map(t => ({ t, ok: false }))]) }
+    : { q: x.s, e: x.e, opts: [{ t: 'Vrai', ok: x.v }, { t: 'Faux', ok: !x.v }] });
+  qz = { kind, items, i: 0, ans: items.map(() => null), done: false };
+}
+function vQuizStart(kind) {
+  const bank = kind === 'qcm' ? ch.qcm : ch.vf, best = kind === 'qcm' ? prog.qBest : prog.vBest, last = kind === 'qcm' ? prog.qLast : prog.vLast;
+  return `<div class="qz"><section class="qcard"><h2>${kind === 'qcm' ? 'QCM : une seule bonne réponse' : 'Vrai ou faux ?'}</h2>
+    <p>${kind === 'qcm' ? `${bank.length} questions sur le chapitre. Les réponses sont mélangées à chaque partie, et la bonne n'est jamais la plus longue : lis vraiment chaque proposition !` : `${bank.length} affirmations sur le chapitre. Après chaque réponse, la correction t'explique pourquoi.`}</p>
+    ${best ? `<p class="sub">Meilleur score : <b>${best.s}/${best.n}</b>${last ? ` · dernière partie : ${last.s}/${last.n}` : ''}</p>` : ''}
+    <div class="row"><button data-act="qstart" data-id="${kind}" data-n="10">10 questions</button><button class="ghost" data-act="qstart" data-id="${kind}" data-n="${bank.length}">Tout le chapitre (${bank.length})</button></div></section></div>`;
+}
+function vQuiz(kind) {
+  if (!qz || qz.kind !== kind) return vQuizStart(kind);
+  const dots = `<div class="dots" aria-hidden="true">${qz.items.map((it, j) => { const a = qz.ans[j]; return `<i class="${a == null ? (j === qz.i && !qz.done ? 'cur' : '') : it.opts[a].ok ? 'ok' : 'ko'}"></i>`; }).join('')}</div>`;
+  if (qz.done) return vResult(dots);
+  const it = qz.items[qz.i], a = qz.ans[qz.i], L = 'ABCD';
+  const opts = it.opts.map((o, j) => {
+    const cls = a == null ? '' : o.ok ? ' good' : j === a ? ' bad' : ' dim';
+    const mk = a == null ? '' : o.ok ? '✓' : j === a ? '✗' : '';
+    return kind === 'vf'
+      ? `<button class="opt${cls}" data-act="qans" data-id="${j}" ${a != null ? 'disabled' : ''}>${esc(o.t)} ${mk}</button>`
+      : `<button class="opt${cls}" data-act="qans" data-id="${j}" ${a != null ? 'disabled' : ''}><i>${L[j]}</i><span>${esc(o.t)}</span><span class="mk">${mk}</span></button>`;
+  }).join('');
+  const good = a != null && it.opts[a].ok;
+  const fb = a == null ? '' : `<div class="fb ${good ? 'ok' : 'ko'}" role="status"><b>${good ? 'Bonne réponse !' : kind === 'vf' ? `Non : c'est ${it.opts.find(o => o.ok).t.toLowerCase()}` : 'Pas tout à fait'}</b>${esc(it.e)}</div>`;
+  return `<div class="qz">${dots}<section class="qcard"><span class="sub">Question ${qz.i + 1} / ${qz.items.length}</span>
+    <div class="qq">${esc(it.q)}</div><div class="${kind === 'vf' ? 'vfb' : 'opts'}">${opts}</div>${fb}
+    <div class="qnav"><button class="ghost" data-act="qquit">Arrêter</button>${a != null ? `<button data-act="qnext" id="qnext">${qz.i + 1 < qz.items.length ? 'Question suivante →' : 'Voir mon score'}</button>` : `<span class="sub">${kind === 'qcm' ? 'Touches A à D' : 'Touches V ou F'}</span>`}</div></section></div>`;
+}
+function vResult(dots) {
+  const n = qz.items.length, s = qz.items.filter((it, j) => it.opts[qz.ans[j]].ok).length, p = s / n, C = 2 * Math.PI * 62;
+  const msg = p === 1 ? 'Parfait, chapitre maîtrisé !' : p >= .8 ? 'Très bien, encore un petit effort.' : p >= .5 ? 'C’est en bonne voie : relis les erreurs ci-dessous.' : 'Repasse par la fiche et les flashcards, puis retente.';
+  const errs = qz.items.map((it, j) => ({ it, a: qz.ans[j] })).filter(x => !x.it.opts[x.a].ok);
+  return `<div class="qz">${dots}<section class="qcard"><div class="score">
+    <svg class="ring" viewBox="0 0 150 150" role="img" aria-label="Score ${s} sur ${n}"><circle cx="75" cy="75" r="62" fill="none" stroke="color-mix(in srgb,var(--t) 15%,var(--paper))" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${p >= .5 ? '#1fae6a' : 'var(--red)'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C * p} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="86" text-anchor="middle" font-size="34" font-weight="700">${s}/${n}</text></svg>
+    <div><h2>${msg}</h2><div class="row"><button data-act="qstart" data-id="${qz.kind}" data-n="${n}">Rejouer</button>${errs.length ? `<button class="ghost" data-act="qredo">Refaire mes ${errs.length} erreur${errs.length > 1 ? 's' : ''}</button>` : ''}<button class="ghost" data-act="qquit">Changer de mode</button></div></div></div>
+    ${errs.length ? `<h3 style="margin:18px 0 8px">À retenir</h3><ul class="errs">${errs.map(x => `<li><b>${esc(x.it.q)}</b><small>Ta réponse : ${esc(x.it.opts[x.a].t)}</small>Bonne réponse : <b>${esc(x.it.opts.find(o => o.ok).t)}</b>. ${esc(x.it.e)}</li>`).join('')}</ul>` : ''}
+  </section></div>`;
+}
+function answer(j) {
+  if (!qz || qz.done || qz.ans[qz.i] != null || !qz.items[qz.i].opts[j]) return;
+  qz.ans[qz.i] = j; render(); const b = $('#qnext'); if (b) b.focus({ preventScroll: true });
+}
+function next() {
+  if (!qz || qz.ans[qz.i] == null) return;
+  if (qz.i + 1 < qz.items.length) { qz.i++; render(); return; }
+  qz.done = true;
+  const n = qz.items.length, s = qz.items.filter((it, j) => it.opts[qz.ans[j]].ok).length, k = qz.kind === 'qcm' ? 'q' : 'v';
+  prog[k + 'Last'] = { s, n };
+  const b = prog[k + 'Best']; if (!b || s / n > b.s / b.n || (s / n === b.s / b.n && n > b.n)) prog[k + 'Best'] = { s, n };
+  saveP(); render();
+}
+
+/* ---------- rendu et navigation ---------- */
+function render() {
+  document.body.dataset.tab = tab;
+  document.title = 'Révisions STMG · ' + TABS[tab];
+  $('#screenTitle').textContent = TABS[tab];
+  $('#chapSub').textContent = ch.matiere + ' · ' + ch.court;
+  document.querySelectorAll('.tabs a').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  const band = $('#band'); band.hidden = tab !== 'fiche';
+  if (tab === 'fiche') { $('#bandTheme').textContent = ch.matiere + ' · ' + ch.theme; $('#bandTitle').textContent = ch.titre; $('#bandIntro').textContent = ch.intro; $('#kpis').innerHTML = kpis(); }
+  $('#view').innerHTML = tab === 'fiche' ? vFiche() : tab === 'schemas' ? vSchemas() : tab === 'carte' ? vCarte() : tab === 'flash' ? vFlash() : vQuiz(tab);
+  if (tab === 'carte') buildCarte();
+}
+function go(t) { if (!TABS[t]) t = 'fiche'; if (t !== tab) { tab = t; if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); render(); window.scrollTo(0, 0); } }
+
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === 'flip') { fs.flip = !fs.flip; $('#card').classList.toggle('flip', fs.flip); return; }
+  if (a === 'fnext') fMove(1);
+  else if (a === 'fprev') fMove(-1);
+  else if (a === 'fok' || a === 'fko') {
+    const d = deck(), cid = d[fs.i];
+    prog.known = prog.known.filter(x => x !== cid); if (a === 'fok') prog.known.push(cid); saveP();
+    const nd = deck(); fs.flip = false;
+    if (fs.filter === 'todo' && a === 'fok') { if (fs.i >= nd.length) fs.i = 0; } else fs.i = nd.length ? (fs.i + 1) % nd.length : 0;
+  }
+  else if (a === 'ffilter') { fs.filter = id; fs.i = 0; fs.flip = false; }
+  else if (a === 'fshuf') { fs.shuffled = !fs.shuffled; fs.order = shuffle(ch.flash.map(f => f.id)); fs.i = 0; fs.flip = false; }
+  else if (a === 'freset') { prog.known = []; saveP(); fs.i = 0; }
+  else if (a === 'qstart') startQuiz(id, +b.dataset.n);
+  else if (a === 'qredo') { const errs = qz.items.filter((it, j) => !it.opts[qz.ans[j]].ok); qz = { kind: qz.kind, items: shuffle(errs).map(it => ({ ...it, opts: qz.kind === 'qcm' ? shuffle(it.opts) : it.opts })), i: 0, ans: errs.map(() => null), done: false }; }
+  else if (a === 'qans') { answer(+id); return; }
+  else if (a === 'qnext') { next(); return; }
+  else if (a === 'qquit') qz = null;
+  else if (a === 'mmmode') { mmHide = id === '1'; mmOpen = {}; }
+  else if (a === 'mmt') { if (!mmHide) return; mmOpen[id] = !mmOpen[id]; }
+  render();
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest('select,input,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (tab === 'flash' && fs && $('#card')) {
+    if (k === ' ' && e.target.id !== 'card') { e.preventDefault(); $('#card').click(); }
+    else if (k === 'arrowright') { fMove(1); render(); }
+    else if (k === 'arrowleft') { fMove(-1); render(); }
+  } else if ((tab === 'qcm' || tab === 'vf') && qz && qz.kind === tab && !qz.done) {
+    const map = tab === 'qcm' ? { a: 0, b: 1, c: 2, d: 3, 1: 0, 2: 1, 3: 2, 4: 3 } : { v: 0, f: 1 };
+    if (k in map && qz.ans[qz.i] == null) { e.preventDefault(); answer(map[k]); }
+    else if (k === 'enter' && qz.ans[qz.i] != null && e.target.id !== 'qnext') { e.preventDefault(); next(); }
+  }
+});
+window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+const sel = $('#chapSel');
+sel.innerHTML = CHS.map(c => `<option value="${esc(c.id)}">${esc(c.court)}</option>`).join('');
+sel.addEventListener('change', () => { loadCh(sel.value); render(); });
+const ro = new ResizeObserver(() => { if (tab === 'carte') drawLinks(); });
+ro.observe(document.body);
+if (document.fonts) document.fonts.ready.then(() => { if (tab === 'carte') drawLinks(); });
+loadCh(store.get('revstmg:ch'));
+sel.value = ch.id;
+tab = TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'fiche';
+render();
+}
