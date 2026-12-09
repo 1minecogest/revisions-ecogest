@@ -104,8 +104,22 @@ function vMethode() {
   const F = window.METHODO || [];
   if (!F.length) return `<div class="empty"><h2>Aucune fiche outil pour l'instant</h2></div>`;
   return `<p class="sub" style="margin:0 0 14px">Des méthodes pour toutes les matières et tous les chapitres.</p><nav class="mnav">${F.map(f => `<a href="#methode" data-act="mjump" data-id="${esc(f.id)}" style="--c:${f.c}">${esc(f.titre)}</a>`).join('')}</nav>
-  <div class="mfs">${F.map(f => `<article class="panel mf" id="m-${esc(f.id)}" style="--c:${f.c}"><span class="tag" style="--c:${f.c}">${esc(f.niv)}</span><h2>${esc(f.titre)}</h2><p>${esc(f.intro)}</p>
-    <ol class="mst">${f.etapes.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>${f.astuce ? `<p class="mtip"><b>Astuce</b>${esc(f.astuce)}</p>` : ''}</article>`).join('')}</div>`;
+  <div class="mfs">${F.map(f => `<article class="panel mf${f.large ? ' wide' : ''}" id="m-${esc(f.id)}" style="--c:${f.c}"><span class="tag" style="--c:${f.c}">${esc(f.niv)}</span><h2>${esc(f.titre)}</h2><p>${esc(f.intro)}</p>
+    <ol class="mst">${f.etapes.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>${mTableau(f)}${mExemple(f)}${f.astuce ? `<p class="mtip"><b>Astuce</b>${esc(f.astuce)}</p>` : ''}</article>`).join('')}</div>`;
+}
+/* grille de caractérisation (cellules fusionnables) */
+function mTableau(f) {
+  const T = f.tableau; if (!T) return '';
+  const cell = x => Array.isArray(x) ? `<td colspan="${x[1]}">${esc(x[0])}</td>` : `<td>${esc(x)}</td>`;
+  return `<h3 class="mh">${esc(T.titre)}</h3><div class="mtab"><table>
+    <thead><tr>${T.groupes.map(([t, n]) => n > 1 ? `<th colspan="${n}">${esc(t)}</th>` : `<th rowspan="2">${esc(t)}</th>`).join('')}</tr>
+    <tr>${T.sous.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+    <tbody>${T.lignes.map(([k, aide, v]) => `<tr><th scope="row">${esc(k)}${aide ? `<small>${esc(aide)}</small>` : ''}</th>${v.map(cell).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function mExemple(f) {
+  const E = f.exemple; if (!E) return '';
+  return `<h3 class="mh">${esc(E.titre)}</h3><blockquote class="mdoc">${esc(E.doc)}</blockquote>
+    <div class="mtab"><table class="mex"><thead><tr><th>Critère</th><th>Réponse justifiée</th></tr></thead><tbody>${E.lignes.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 /* ---------- récap de cours ---------- */
