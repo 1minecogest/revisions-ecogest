@@ -8,6 +8,7 @@ window.CHAPITRES.push({
   id: 't1c1',
   niv: '1re',
   mat: 'management',
+  q: '1.1', // question du programme officiel (js/programmes.js)
   matiere: 'Management · 1re STMG',
   theme: 'Thème 1 : À la rencontre du management des organisations',
   court: 'Ch. 1 · Action collective',
@@ -55,6 +56,43 @@ window.CHAPITRES.push({
     { m: 'Objectif', d: "Résultat que l'on cherche à atteindre." },
     { m: 'Organisation', d: "Entité constituée de plusieurs individus travaillant ensemble selon une structure prédéfinie et évolutive, en mobilisant des ressources pour atteindre des objectifs communs. Elle s'inscrit dans un cadre juridique." },
     { m: 'Ressources', d: "Ensemble des moyens humains, financiers, matériels, immatériels et technologiques mobilisés par une organisation pour fonctionner, atteindre ses objectifs et garantir sa pérennité." }
+  ],
+  /* Fiche de révision visuelle (onglet « Fiche de révision », images pour Instagram / TikTok).
+     ==…== surligne, **…** met en gras. Voir js/visuel.js pour les types de blocs. */
+  visuel: [
+    { cover: true, sous: "Pourquoi est-il nécessaire d'organiser l'action collective ?", points: [
+      "Action ==individuelle== ou ==collective==",
+      "Le passage à l'==organisation==",
+      "Les 5 ==ressources=="] },
+    { titre: 'Seul ou à plusieurs ?', blocs: [
+      { duo: [
+        { t: 'Individuelle', d: "Menée **seul**, de manière ==autonome==, pour ses propres objectifs et intérêts." },
+        { t: 'Collective', d: "**Plusieurs individus** agissent ensemble dans un ==but commun==." }] },
+      { box: 'Attention', t: "Il faut ==aligner les intérêts individuels et collectifs== : ils peuvent être contradictoires." }] },
+    { titre: "Pourquoi s'organiser ?", blocs: [
+      { p: "Une ==action collective organisée== est **plus efficace** que l'action individuelle :" },
+      { li: [
+        "==Plus de moyens== : chacun apporte ses compétences, sa force de travail, parfois de l'argent.",
+        "==Répartition des tâches== : on gagne du temps.",
+        "==Spécialisation== : chacun fait ce qu'il sait faire le mieux."] }] },
+    { titre: "De l'action collective à l'organisation", blocs: [
+      { p: "Pour durer dans le temps (==pérennité==), le groupe devient une **organisation**." },
+      { box: 'Cadre juridique', t: "**Reconnaissance légale**, droits et obligations, règles de fonctionnement : rédiger les ==statuts==, puis ==immatriculation==." },
+      { box: 'Structure', t: "Répartir les tâches et **coordonner** les actions. Elle est souvent hiérarchisée et se représente par un ==organigramme==." }] },
+    { titre: 'Les 5 ressources', blocs: [
+      { p: "Les ==ressources== sont les moyens pour atteindre les objectifs. Elles sont **limitées**." },
+      { grid: [
+        { t: 'Humaines', c: '#e8467f', d: 'salariés, bénévoles, dirigeants' },
+        { t: 'Financières', c: '#c99400', d: 'apports, emprunts, subventions' },
+        { t: 'Matérielles', c: '#3b82f6', d: 'locaux, ordinateurs, véhicules' },
+        { t: 'Immatérielles', c: '#8b5cf6', d: 'marque, site internet' },
+        { t: 'Technologiques', c: '#0aa3b8', d: "brevet, logiciel (font partie de l'immatériel)" }] }] },
+    { titre: 'À retenir', blocs: [
+      { li: [
+        "**Action collective** : plusieurs individus, un ==objectif commun==.",
+        "Organisée, elle est ==plus efficace== : moyens, tâches réparties, spécialisation.",
+        "Pour durer : un ==cadre juridique== et une ==structure==.",
+        "Elle mobilise des ==ressources limitées== : humaines, financières, matérielles, immatérielles."] }] }
   ],
   carte: {
     centre: ["L'organisation de", "l'action collective"],
