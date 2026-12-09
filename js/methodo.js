@@ -63,7 +63,7 @@ window.METHODO = [
           "**Collaborateurs = salariés**. Ce ne sont **pas** des actionnaires, et les clients ne sont pas des ressources humaines.",
           "Entreprise privée : n'oublie pas la ==finalité économique==.",
           "Utilise toujours les ==chiffres les plus récents==, sauf consigne contraire.",
-          "Donne toujours ==l'unité== indiquée dans le document : « capital : 635 » ne veut rien dire (635 € ? 635 millions d'euros ?)."] }] }
+          "Donne toujours ==l'unité== indiquée dans le document : « capital : 635 » ne veut rien dire (635 euros ? 635 millions d'euros ?)."] }] }
     ],
     intro: "« Caractériser », c'est décrire une organisation avec les critères du cours, en justifiant chaque réponse par un élément du document. Une réponse sans preuve tirée de l'annexe ne rapporte pas tous les points.",
     etapes: [
@@ -93,7 +93,7 @@ window.METHODO = [
         ['Ressources technologiques', 'à lister et à nommer', [['Logiciel, brevet…', 4]]]
       ] },
     exemple: { titre: 'Exemple corrigé (organisation fictive)',
-      doc: "Annexe 1 : La Fromagerie du Vercors est une SARL créée par deux associés. Son siège est à Villard-de-Lans (Isère). Ses 38 salariés fabriquent des fromages à partir du lait de fermes voisines, vendus dans les supermarchés de France et de Belgique. Les associés ont apporté 50 000 € et la SARL a emprunté 200 000 € pour acheter deux camions réfrigérés et une cave d'affinage. Sa marque « Vercors Gourmand » est connue dans la région ; elle a déposé un brevet pour un procédé d'affinage.",
+      doc: "Annexe 1 : La Fromagerie du Vercors est une SARL créée par deux associés. Son siège est à Villard-de-Lans (Isère). Ses 38 salariés fabriquent des fromages à partir du lait de fermes voisines, vendus dans les supermarchés de France et de Belgique. Les associés ont apporté 50 000 euros et la SARL a emprunté 200 000 euros pour acheter deux camions réfrigérés et une cave d'affinage. Sa marque « Vercors Gourmand » est connue dans la région ; elle a déposé un brevet pour un procédé d'affinage.",
       lignes: [
         ['Famille / but', "Entreprise privée à but lucratif : elle vend ses fromages pour réaliser des bénéfices."],
         ['Finalité', "Économique : faire du profit pour assurer sa pérennité."],
@@ -103,7 +103,7 @@ window.METHODO = [
         ['Taille', "PME : 38 salariés (entre 10 et 249)."],
         ['Champ géographique', "International : France et Belgique."],
         ['Nationalité', "Française : siège social à Villard-de-Lans."],
-        ['Ressources financières', "Apports des associés (50 000 €) et emprunt (200 000 €)."],
+        ['Ressources financières', "Apports des associés (50 000 euros) et emprunt (200 000 euros)."],
         ['Ressources humaines', "38 salariés et les 2 associés."],
         ['Ressources matérielles', "2 camions réfrigérés, une cave d'affinage."],
         ['Ressources immatérielles', "La marque « Vercors Gourmand » et sa notoriété régionale."],
