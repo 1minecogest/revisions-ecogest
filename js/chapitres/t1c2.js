@@ -97,7 +97,7 @@ window.CHAPITRES.push({
       { li: [
         "**Lucratif** = entreprises privées ; **non lucratif** = publiques et OSC.",
         "Organisations publiques : ==intérêt général== et service public.",
-        "Pour caractériser : passer ==toute la grille==, ressources comprises.",
+        "Pour **caractériser** une organisation : but, finalités, production, statut, taille, zone, ==ressources==… (voir la fiche méthode).",
         "Public et privé collaborent : les ==PPP==."] }] }
   ],
   carte: {
