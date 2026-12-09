@@ -65,7 +65,7 @@ Droit
 - Thème 2 : Les organisations et les acteurs (2.1 à 2.3)
 - Thème 3 : Les organisations et la société (3.1 à 3.4)
 
-Enseignements spécifiques (un seul par élève) :
+Enseignements spécifiques (un seul par élève ; ce ne sont pas des « spécialités ») :
 - Gestion et finance : 1. Appliquer les règles comptables · 2. Analyser la situation de l'entreprise · 3. Accompagner la prise de décision
 - Mercatique (marketing) : 1. La définition de l'offre · 2. La distribution de l'offre · 3. La communication de l'offre
 - Ressources humaines et communication : 1. Compétences et organisation · 2. Motivation et implication · 3. La recherche de cohésion

@@ -1,7 +1,7 @@
 /* Niveaux et matières proposés sur la page d'accueil.
    Chaque chapitre indique son niveau (niv) et sa matière (mat) avec les identifiants ci-dessous.
    Code couleur « fiches bristol » par FAMILLE de savoirs (et non par matière) :
-     rose = management · jaune = sciences de gestion et spécialités · bleu = économie · vert = droit
+     rose = management · jaune = sciences de gestion et enseignements spécifiques · bleu = économie · vert = droit
      neutre (kraft) = méthodologie et pages générales (logo dans son rouge d'origine).
    c : couleur principale (titres, logo) · hl : surligneur · bg / grid : fond très clair et carreaux des fiches */
 window.DOMAINES = {
@@ -20,10 +20,10 @@ window.CATALOGUE = [
   { id: 'term', nom: 'Terminale STMG', matieres: [
     { id: 'msgn', nom: 'Management, sciences de gestion et numérique', dom: 'management', ico: 'MS' },
     { id: 'eco-droit', nom: 'Économie-droit', dom: 'eco', dom2: 'droit', ico: 'ÉD' },
-    { id: 'gestion-finance', nom: 'Spécialité Gestion et finance', dom: 'gestion', ico: 'GF' },
-    { id: 'mercatique', nom: 'Spécialité Mercatique (marketing)', dom: 'gestion', ico: 'MK' },
-    { id: 'rhc', nom: 'Spécialité Ressources humaines et communication', dom: 'gestion', ico: 'RH' },
-    { id: 'sig', nom: "Spécialité Systèmes d'information de gestion", dom: 'gestion', ico: 'SI' }
+    { id: 'gestion-finance', nom: 'Gestion et finance', sous: 'Enseignement spécifique', dom: 'gestion', ico: 'GF' },
+    { id: 'mercatique', nom: 'Mercatique (marketing)', sous: 'Enseignement spécifique', dom: 'gestion', ico: 'MK' },
+    { id: 'rhc', nom: 'Ressources humaines et communication', sous: 'Enseignement spécifique', dom: 'gestion', ico: 'RH' },
+    { id: 'sig', nom: "Systèmes d'information de gestion", sous: 'Enseignement spécifique', dom: 'gestion', ico: 'SI' }
   ]},
   /* Niveaux annoncés : avenir: true affiche « à venir ! » ; retirer cette mention quand des matières sont ajoutées */
   { id: 'bts', nom: 'BTS', avenir: true, matieres: [] },
