@@ -27,12 +27,12 @@ const saveP = () => store.set('revstmg:' + ch.id, prog);
 const chOf = (niv, mat) => CHS.filter(c => c.niv === niv && c.mat === mat);
 const pct = c => { const p = store.get('revstmg:' + c.id) || {}; const k = (p.known || []).filter(id => c.flash.some(f => f.id === id)).length; return Math.round(k / c.flash.length * 100); };
 function vAccueil() {
-  const N = CAT.find(n => n.id === sel0.niv) || CAT[0];
+  const N = CAT.find(n => n.id === sel0.niv && !n.avenir) || CAT.find(n => !n.avenir);
   const mats = N.matieres.map(m => { const n = chOf(N.id, m.id).length; return `<button class="mat${sel0.mat === m.id ? ' on' : ''}" style="--c:${m.c}" data-act="mat" data-id="${esc(m.id)}" ${n ? '' : 'disabled'} aria-pressed="${sel0.mat === m.id}"><i>${esc(m.ico)}</i><span><b>${esc(m.nom)}</b><small>${n ? n + ' chapitre' + (n > 1 ? 's' : '') : 'Aucun chapitre pour l’instant'}</small></span></button>`; }).join('');
   const M = N.matieres.find(m => m.id === sel0.mat), L = M ? chOf(N.id, M.id) : [];
   const chs = M ? `<section class="chl" style="--c:${M.c}"><h2>${esc(M.nom)} · ${esc(N.nom)}</h2><div class="chg">${L.map(c => { const p = pct(c); return `<button class="chc" data-act="chap" data-id="${esc(c.id)}"><small>${esc(c.theme)}</small><b>${esc(c.titre)}</b><span class="kmeter"><i style="width:${p}%"></i></span><small>${p} % des flashcards maîtrisées</small></button>`; }).join('')}</div></section>` : `<p class="sub hint">Choisis une matière pour voir ses chapitres.</p>`;
   return `<section class="home"><h2>Que veux-tu réviser ?</h2>
-    <div class="niv" role="group" aria-label="Niveau">${CAT.map(n => `<button class="${n.id === N.id ? 'on' : ''}" data-act="niv" data-id="${esc(n.id)}" aria-pressed="${n.id === N.id}">${esc(n.nom)}</button>`).join('')}</div>
+    <div class="niv" role="group" aria-label="Niveau">${CAT.map(n => n.avenir ? `<button class="soon" disabled>${esc(n.nom)}<span>à venir !</span></button>` : `<button class="${n.id === N.id ? 'on' : ''}" data-act="niv" data-id="${esc(n.id)}" aria-pressed="${n.id === N.id}">${esc(n.nom)}</button>`).join('')}</div>
     <div class="mats">${mats}</div>${chs}</section>`;
 }
 
@@ -183,7 +183,7 @@ function render() {
   document.body.dataset.tab = tab;
   document.title = 'Révisions ecogest · ' + TABS[tab];
   $('#screenTitle').textContent = TABS[tab];
-  $('#chapSub').textContent = tab === 'accueil' ? 'Révisions ecogest · STMG' : ch.matiere + ' · ' + ch.court;
+  $('#chapSub').textContent = tab === 'accueil' ? 'Révisions ecogest' : ch.matiere + ' · ' + ch.court;
   fillSel();
   document.querySelectorAll('.tabs a').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   const band = $('#band'); band.hidden = tab !== 'fiche';
