@@ -8,7 +8,7 @@
      (une cellule : 'texte' ou ['texte', nb de colonnes fusionnées])
    exemple: { titre, doc, lignes: [[critère, réponse justifiée]] } */
 window.METHODO = [
-  { id: 'caracteriser', titre: 'Caractériser une organisation', niv: 'STMG · Thème 1 · Ch. 2', c: '#9a7b55',
+  { id: 'caracteriser', titre: 'Caractériser une organisation', niv: 'STMG', c: '#9a7b55',
     resume: "La méthode en 5 étapes, la grille du cours et un exemple corrigé.",
     visuel: [
       { cover: true, sous: 'La méthode pour répondre au bac', points: [
