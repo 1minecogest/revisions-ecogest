@@ -49,11 +49,23 @@ function vAccueil() {
     chs = `<section class="chl" style="--c:${M.c}${M.ct ? ';--ct:' + M.ct : ''}${M.on ? ';--on:' + M.on : ''}"><h2>${esc(M.nom)} · ${esc(N.nom)}</h2>${plan.length ? `<p class="sub">Le programme officiel, question par question. Clique sur un chapitre prêt pour réviser.</p>${themes}` : ''}${rest.length ? `<div class="pth"><h3>${plan.length ? 'Autres chapitres' : 'Chapitres'}</h3><div class="chg">${rest.map(card).join('')}</div></div>` : ''}</section>`;
   }
   const DM = window.DOMAINES || {}, fam = ['management', 'gestion', 'eco', 'droit'].filter(k => DM[k]);
-  const intro = `<section class="intro"><div><h2>Bienvenue !</h2>
-    <p><b>Révisions ecogest</b>, c'est ton espace pour réviser le management, les sciences de gestion, l'économie et le droit, du lycée jusqu'aux études supérieures. Tout suit le programme officiel.</p>
-    <p>Pour chaque chapitre, tu trouves le récap du cours, une fiche de révision visuelle, des schémas, une carte mentale, des flashcards, un QCM et un vrai ou faux. L'onglet <b>Méthodologie</b> t'aide à rédiger tes réponses.</p>
-    <ol class="isteps"><li><b>Choisis ton niveau</b></li><li><b>Choisis ta matière</b> et découvre son programme</li><li><b>Ouvre un chapitre</b> et révise à ton rythme</li></ol></div>
-    <aside><h3>Le code couleur</h3><ul class="ileg">${fam.map(k => `<li style="--c:${DM[k].c}"><i></i>${esc(DM[k].nom)}</li>`).join('')}</ul><p class="sub">Ta progression reste sur ton appareil : pas de compte, rien n'est envoyé.</p></aside></section>`;
+  /* introduction présentée comme une fiche de révision (fond bristol à carreaux, surligneur, logo) */
+  const N2 = DM.neutre || { c: '#e50000', hl: '#ffb8b0', bg: '#fbf9f6', grid: '#ece5db' };
+  const intro = `<section class="ifiche" style="--fc:${N2.c};--fh:${N2.hl};--fbg:${N2.bg};--fg:${N2.grid}">
+    <span class="itag">Présentation</span>
+    <h2><span class="hl">Bienvenue sur Révisions ecogest !</span></h2>
+    <p class="ilead">Ton espace pour réviser le <span class="hl">management</span>, les <span class="hl">sciences de gestion</span>, l'<span class="hl">économie</span> et le <span class="hl">droit</span>, du lycée jusqu'aux études supérieures. Tout suit le <b>programme officiel</b>.</p>
+    <div class="iboxes">
+      <div class="ibox"><h3>Qui sommes-nous ?</h3><p>${esc(window.PRESENTATION || "Présentation de l'équipe à compléter.")}</p></div>
+      <div class="ibox"><h3>Revoir les notions</h3><ul><li>le <span class="hl">récap de cours</span> de chaque chapitre</li><li>une <span class="hl">fiche de révision</span> visuelle</li><li>des <b>schémas</b> et une <b>carte mentale</b></li></ul></div>
+      <div class="ibox"><h3>S'entraîner</h3><ul><li>des <span class="hl">flashcards</span> pour mémoriser</li><li>un <span class="hl">QCM</span> et un <span class="hl">vrai ou faux</span> corrigés</li><li>tes <b>erreurs</b> à refaire</li></ul></div>
+      <div class="ibox"><h3>La méthodologie</h3><p>Des <span class="hl">fiches outils</span> pour toutes les matières : répondre à une question, comprendre les <b>verbes de consigne</b>, analyser un document… <a href="#methode" data-go="methode">Voir les fiches outils →</a></p></div>
+    </div>
+    <div class="ifoot"><div><h3>Comment ça marche ?</h3><ol class="isteps"><li><b>Choisis ton niveau</b></li><li><b>Choisis ta matière</b></li><li><b>Ouvre un chapitre</b> et révise</li></ol>
+      <h3>Le code couleur</h3><ul class="ileg">${fam.map(k => `<li style="--c:${DM[k].c}"><i></i>${esc(DM[k].nom)}</li>`).join('')}<li style="--c:${DM.neutre ? DM.neutre.ui : '#9a7b55'}"><i></i>Méthodologie</li></ul>
+      <p class="inote">Ta progression reste sur ton appareil : pas de compte, rien n'est envoyé.</p></div>
+      ${window.LOGO ? `<div class="ilogo" role="img" aria-label="Une minute d'écogest"><i style="-webkit-mask-image:url(${LOGO.trait});mask-image:url(${LOGO.trait})"></i><img src="${LOGO.texte}" alt=""></div>` : ''}</div>
+  </section>`;
   return `${intro}<section class="home"><h2>Que veux-tu réviser ?</h2>
     <div class="niv" role="group" aria-label="Niveau">${CAT.map(n => n.avenir ? `<button class="soon" disabled>${esc(n.nom)}<span>à venir !</span></button>` : `<button class="${n.id === N.id ? 'on' : ''}" data-act="niv" data-id="${esc(n.id)}" aria-pressed="${n.id === N.id}">${esc(n.nom)}</button>`).join('')}</div>
     <div class="mats">${mats}</div>${chs}</section>`;

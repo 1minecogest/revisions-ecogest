@@ -32,3 +32,5 @@ window.CATALOGUE = [
 ];
 /* couleur de chaque matière = couleur de sa famille (économie-droit : bleu et vert) */
 window.CATALOGUE.forEach(n => n.matieres.forEach(m => { const d = window.DOMAINES[m.dom]; m.c = d.c; m.ct = d.txt || ''; m.on = d.on || ''; if (m.dom2) m.c2 = window.DOMAINES[m.dom2].c; }));
+/* Texte « Qui sommes-nous ? » de l'accueil (à personnaliser) */
+window.PRESENTATION = "Ce site est préparé par des professeurs d'économie-gestion, pour t'aider à réviser à ton rythme. [Présentation à compléter : prénoms, matières, établissement…]";

@@ -258,17 +258,30 @@ button:disabled{opacity:.4;cursor:default}
 .vslide figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:14px}
 .vslide figcaption span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* introduction de l'accueil */
-.intro{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;margin-bottom:26px;padding:20px 22px;border-radius:22px;background:var(--paper);border:1px solid var(--line)}
-.intro h2{margin:0 0 6px;font-size:26px;color:var(--t)}
-.intro p{margin:0 0 10px;line-height:1.55}
-.isteps{margin:4px 0 0;padding:0;list-style:none;counter-reset:i;display:flex;flex-wrap:wrap;gap:8px}
-.isteps li{counter-increment:i;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:color-mix(in srgb,var(--t) 9%,var(--paper));font-size:14.5px}
-.isteps li::before{content:counter(i);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--t);color:#fff;font:600 14px Fredoka,sans-serif}
-.intro aside{padding-left:20px;border-left:1px dashed var(--line)}
-.intro h3{margin:0 0 8px;font:600 17px Fredoka,sans-serif}
-.ileg{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
-.ileg li{display:flex;align-items:center;gap:10px;font-weight:700}
-.ileg i{width:30px;height:20px;border-radius:5px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
-.intro aside .sub{font-size:13px;margin:0}
-@media (max-width:760px){.intro{grid-template-columns:1fr;padding:16px}.intro aside{padding:14px 0 0;border-left:0;border-top:1px dashed var(--line)}}
+/* introduction de l'accueil, façon fiche de révision */
+.ifiche{position:relative;margin-bottom:26px;padding:24px 26px 22px;border-radius:22px;color:#2b2233;background-color:var(--fbg);background-image:linear-gradient(var(--fg) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--fg) 1.5px,transparent 1.5px);background-size:26px 26px;background-position:-1px -1px;border:1px solid var(--fg);box-shadow:0 6px 22px rgba(60,20,40,.08)}
+.ifiche .itag{display:inline-block;padding:4px 14px;border-radius:99px;background:var(--fc);color:#fff;font:600 13px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.ifiche h2{margin:12px 0 10px;font:400 clamp(28px,4.2vw,42px)/1.15 "Bagel Fat One",Fredoka,sans-serif;color:#2b2233}
+.ifiche .hl{background:linear-gradient(100deg,transparent 0 .6%,var(--fh) 1.6% 97.5%,transparent 99%);border-radius:.45em .25em .5em .3em;padding:0 .18em;margin:0 -.05em;-webkit-box-decoration-break:clone;box-decoration-break:clone;font-weight:700}
+.ifiche h2 .hl{font-weight:400;background-size:100% 78%;background-position:0 70%;background-repeat:no-repeat}
+.ilead{font:500 17px/1.55 Fredoka,sans-serif;margin:0 0 16px;max-width:62em}
+.iboxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ibox{background:#fff;border:3px solid var(--fc);border-radius:18px;padding:12px 14px;transform:rotate(-.25deg)}
+.ibox:nth-child(even){transform:rotate(.3deg)}
+.ifiche h3{margin:0 0 6px;font:400 20px "Bagel Fat One",Fredoka,sans-serif;color:var(--fc)}
+.ibox p,.ibox ul{margin:0;font:500 15px/1.5 Fredoka,sans-serif}
+.ibox ul{padding-left:18px}.ibox li::marker{color:var(--fc)}
+.ibox a{color:var(--fc);font-weight:700}
+.ifoot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-top:16px}
+.ifoot h3{margin-top:4px}
+.isteps{margin:0 0 12px;padding:0;list-style:none;counter-reset:i;display:flex;flex-wrap:wrap;gap:8px}
+.isteps li{counter-increment:i;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:#fff;border:1px solid var(--fg);font:500 15px Fredoka,sans-serif}
+.isteps li::before{content:counter(i);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--fc);color:#fff;font:600 14px Fredoka,sans-serif}
+.ileg{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:8px 16px}
+.ileg li{display:flex;align-items:center;gap:8px;font:600 15px Fredoka,sans-serif}
+.ileg i{width:28px;height:18px;border-radius:5px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.inote{margin:0;font-size:13px;color:#6f6577}
+.ilogo{position:relative;width:96px;aspect-ratio:200/296}
+.ilogo i,.ilogo img{position:absolute;inset:0;width:100%;height:100%}
+.ilogo i{background:var(--fc);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+@media (max-width:760px){.iboxes{grid-template-columns:1fr}.ifiche{padding:18px 16px}.ifoot{grid-template-columns:1fr}.ilogo{justify-self:end;width:76px}}
