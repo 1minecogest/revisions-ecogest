@@ -41,8 +41,8 @@ function vAccueil() {
   let chs = `<p class="sub hint">Choisis une matière pour voir son programme et ses chapitres.</p>`;
   if (M) {
     const plan = PR[N.id + '/' + M.id] || [], seen = new Set();
-    const DM = window.DOMAINES || {}, thc = th => M.dom2 ? (/^Droit/.test(th.t) ? DM[M.dom2].c : DM[M.dom].c) : M.c;
-    const themes = plan.map(th => `<div class="pth" style="--c:${thc(th)}"><h3>${esc(th.t)}</h3><ol class="pq">${th.q.map(([k, t]) => {
+    const DM = window.DOMAINES || {}, thd = th => M.dom2 && /^Droit/.test(th.t) ? DM[M.dom2] : DM[M.dom], thc = th => `--c:${thd(th).c};--ct:${thd(th).txt || thd(th).c};--on:${thd(th).on || '#fff'}`;
+    const themes = plan.map(th => `<div class="pth" style="${thc(th)}"><h3>${esc(th.t)}</h3><ol class="pq">${th.q.map(([k, t]) => {
       const cs = L.filter(c => c.q === k); cs.forEach(c => seen.add(c.id));
       return `<li class="${cs.length ? 'ok' : 'soon'}"><span class="pn">${esc(k.replace(/^[DE]/, ''))}</span><div><p>${esc(t)}</p>${cs.length ? `<div class="chg">${cs.map(card).join('')}</div>` : `<em>à venir</em>`}</div></li>`; }).join('')}</ol></div>`).join('');
     const rest = L.filter(c => !seen.has(c.id));

@@ -7,8 +7,8 @@
 window.DOMAINES = {
   management: { nom: 'Management', c: '#e0417a', hl: '#ff9cc6', bg: '#fff7fa', grid: '#f6dfe9' },
   gestion: { nom: 'Sciences de gestion', c: '#f7b500', txt: '#5c4300', on: '#3d2c00', logo: '#f0a800', hl: '#ffd84a', bg: '#fffcee', grid: '#f5e9bf' },
-  eco: { nom: 'Économie', c: '#2f6fd6', hl: '#93c3ff', bg: '#f6f9ff', grid: '#dde7f7' },
-  droit: { nom: 'Droit', c: '#10915a', hl: '#86dfad', bg: '#f5fbf7', grid: '#d8eee1' },
+  eco: { nom: 'Économie', c: '#86b8f2', txt: '#1f4f8f', on: '#13335e', logo: '#5f9de6', hl: '#a9cdff', bg: '#f6f9ff', grid: '#dde7f7' },
+  droit: { nom: 'Droit', c: '#86d8ab', txt: '#1b6a43', on: '#0f412a', logo: '#4fbd84', hl: '#a8e9c4', bg: '#f5fbf7', grid: '#d8eee1' },
   neutre: { nom: 'Méthodologie', c: '#e50000', hl: '#ffb8b0', bg: '#fbf9f6', grid: '#ece5db', ui: '#9a7b55' }
 };
 window.CATALOGUE = [
