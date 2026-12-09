@@ -125,7 +125,7 @@
   const logoReady = () => window.LOGO ? Promise.all([loadImg(LOGO.trait), loadImg(LOGO.texte)]) : Promise.resolve([]);
   function logo(g, h, col, L) {
     if (!L || !L[0]) return;
-    const lh = 280, lw = lh * LOGO.w / LOGO.h, x = W - 56 - lw, y = h - 26 - lh;
+    const lh = 190, lw = lh * LOGO.w / LOGO.h, x = W - 60 - lw, y = h - 34 - lh;
     const c = document.createElement('canvas'); c.width = LOGO.w; c.height = LOGO.h; const k = c.getContext('2d');
     k.drawImage(L[0], 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, c.width, c.height);
     g.drawImage(c, x, y, lw, lh); if (L[1]) g.drawImage(L[1], x, y, lw, lh);
@@ -135,7 +135,7 @@
     const h = FMT[fmt].h, g = cv.getContext('2d'); cv.width = W; cv.height = h;
     const o = { c: dom.c, t: dom.txt || dom.c, hl: dom.hl, r: rnd(ch.id.length * 977 + i * 131 + 7) };
     grid(g, h, dom);
-    const M = 84, top = 92, bottom = h - 320;
+    const M = 84, top = 92, bottom = h - 240;
     // bandeau matière
     g.font = `600 28px ${BODY}`; const tag = (ch.matiere + (ch.q ? ' · Q ' + ch.q : '')).toUpperCase(), tw = g.measureText(tag).width;
     round(g, M, top - 44, tw + 44, 56, 28); g.fillStyle = dom.c; g.fill(); g.fillStyle = dom.on || '#fff'; g.fillText(tag, M + 22, top - 6);
