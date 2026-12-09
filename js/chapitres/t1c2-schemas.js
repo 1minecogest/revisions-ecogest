@@ -3,7 +3,7 @@ window.SCHEMAS = window.SCHEMAS || {};
 window.SCHEMAS.t1c2 = () => {
   const fam = [
     ['#e8467f', 'Entreprises privées', [['But', 'lucratif'], ['Finalité', 'économique (profit) + sociale, sociétale, environnementale (RSE)'], ['Production', 'biens et services marchands'], ['Financement', 'privé : apports, emprunts, bénéfices (parfois subventions)'], ['Exemples', 'Renault, une boulangerie']]],
-    ['#3b82f6', 'Organisations publiques', [['But', 'non lucratif (sauf entreprises publiques marchandes)'], ['Finalité', "intérêt général, missions de service public"], ['Production', 'services non marchands'], ['Financement', "public : impôts, cotisations + une partie payée par l'usager"], ['Exemples', 'ministères, communes, hôpitaux, EDF']]],
+    ['#3b82f6', 'Organisations publiques', [['But', 'non lucratif (sauf entreprises publiques marchandes)'], ['Finalité', "intérêt général, missions de service public"], ['Production', 'services non marchands'], ['Financement', "public : impôts, cotisations + une partie payée par l'usager"], ['Exemples', 'ministères, communes, hôpitaux']]],
     ['#1fae6a', 'Société civile (OSC)', [['But', 'non lucratif'], ['Finalité', 'humanitaire, culturelle, sociale, sportive… pour les adhérents ou une population'], ['Production', 'services non marchands'], ['Financement', 'cotisations, subventions, dons et legs, ventes (bénéfices réinvestis)'], ['Exemples', 'Restos du cœur, CGT, Institut Pasteur, Greenpeace']]]
   ];
   const famHtml = fam.map(([c, t, rows]) => `<div class="cjc" style="--c:${c}"><h3>${t}</h3><dl class="fam">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>`).join('');
