@@ -48,7 +48,13 @@ function vAccueil() {
     const rest = L.filter(c => !seen.has(c.id));
     chs = `<section class="chl" style="--c:${M.c}${M.ct ? ';--ct:' + M.ct : ''}${M.on ? ';--on:' + M.on : ''}"><h2>${esc(M.nom)} · ${esc(N.nom)}</h2>${plan.length ? `<p class="sub">Le programme officiel, question par question. Clique sur un chapitre prêt pour réviser.</p>${themes}` : ''}${rest.length ? `<div class="pth"><h3>${plan.length ? 'Autres chapitres' : 'Chapitres'}</h3><div class="chg">${rest.map(card).join('')}</div></div>` : ''}</section>`;
   }
-  return `<section class="home"><h2>Que veux-tu réviser ?</h2>
+  const DM = window.DOMAINES || {}, fam = ['management', 'gestion', 'eco', 'droit'].filter(k => DM[k]);
+  const intro = `<section class="intro"><div><h2>Bienvenue !</h2>
+    <p><b>Révisions ecogest</b>, c'est ton espace pour réviser le management, les sciences de gestion, l'économie et le droit, du lycée jusqu'aux études supérieures. Tout suit le programme officiel.</p>
+    <p>Pour chaque chapitre, tu trouves le récap du cours, une fiche de révision visuelle, des schémas, une carte mentale, des flashcards, un QCM et un vrai ou faux. L'onglet <b>Méthodologie</b> t'aide à rédiger tes réponses.</p>
+    <ol class="isteps"><li><b>Choisis ton niveau</b></li><li><b>Choisis ta matière</b> et découvre son programme</li><li><b>Ouvre un chapitre</b> et révise à ton rythme</li></ol></div>
+    <aside><h3>Le code couleur</h3><ul class="ileg">${fam.map(k => `<li style="--c:${DM[k].c}"><i></i>${esc(DM[k].nom)}</li>`).join('')}</ul><p class="sub">Ta progression reste sur ton appareil : pas de compte, rien n'est envoyé.</p></aside></section>`;
+  return `${intro}<section class="home"><h2>Que veux-tu réviser ?</h2>
     <div class="niv" role="group" aria-label="Niveau">${CAT.map(n => n.avenir ? `<button class="soon" disabled>${esc(n.nom)}<span>à venir !</span></button>` : `<button class="${n.id === N.id ? 'on' : ''}" data-act="niv" data-id="${esc(n.id)}" aria-pressed="${n.id === N.id}">${esc(n.nom)}</button>`).join('')}</div>
     <div class="mats">${mats}</div>${chs}</section>`;
 }

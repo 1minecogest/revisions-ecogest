@@ -257,3 +257,18 @@ button:disabled{opacity:.4;cursor:default}
 .vslide canvas{width:100%;height:auto;border-radius:14px;box-shadow:0 6px 22px rgba(60,20,60,.14);background:#fdf8fa}
 .vslide figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:14px}
 .vslide figcaption span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* introduction de l'accueil */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;margin-bottom:26px;padding:20px 22px;border-radius:22px;background:var(--paper);border:1px solid var(--line)}
+.intro h2{margin:0 0 6px;font-size:26px;color:var(--t)}
+.intro p{margin:0 0 10px;line-height:1.55}
+.isteps{margin:4px 0 0;padding:0;list-style:none;counter-reset:i;display:flex;flex-wrap:wrap;gap:8px}
+.isteps li{counter-increment:i;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:color-mix(in srgb,var(--t) 9%,var(--paper));font-size:14.5px}
+.isteps li::before{content:counter(i);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--t);color:#fff;font:600 14px Fredoka,sans-serif}
+.intro aside{padding-left:20px;border-left:1px dashed var(--line)}
+.intro h3{margin:0 0 8px;font:600 17px Fredoka,sans-serif}
+.ileg{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.ileg li{display:flex;align-items:center;gap:10px;font-weight:700}
+.ileg i{width:30px;height:20px;border-radius:5px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.intro aside .sub{font-size:13px;margin:0}
+@media (max-width:760px){.intro{grid-template-columns:1fr;padding:16px}.intro aside{padding:14px 0 0;border-left:0;border-top:1px dashed var(--line)}}
