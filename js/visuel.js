@@ -173,6 +173,7 @@
       s.blocs.forEach((b, j) => { if (j) y += f * .9; y += block(g, b, M, y, W - 2 * M, f, o, true); });
     }
     g.font = `600 30px ${BODY}`; g.fillStyle = MUTE; g.fillText(`${i + 1}/${n}`, M, h - 60);
+    g.font = `600 24px ${BODY}`; g.fillText('© 1minecogest – reproduction interdite', M + 90, h - 62);
     logo(g, h, dom.logo || dom.c, L);
   }
 
