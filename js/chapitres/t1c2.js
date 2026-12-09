@@ -18,7 +18,7 @@ window.CHAPITRES.push({
     "Trois grandes familles : les entreprises privées (but lucratif), les organisations publiques (intérêt général) et les organisations de la société civile (but non lucratif).",
     "L'entreprise privée a une finalité avant tout économique (faire du profit pour durer), mais aussi sociale, sociétale et environnementale : c'est la démarche RSE.",
     "Les organisations publiques assurent des missions de service public ; certaines entreprises publiques (EDF, La Poste, SNCF) agissent toutefois dans un cadre marchand.",
-    "Pour caractériser une organisation : type de production, secteur d'activité, statut juridique, nationalité, financement, taille et champ d'action géographique.",
+    "Pour caractériser une organisation : but et finalités, secteur, secteur d'activité, type de production, statut juridique, taille, champ géographique, nationalité et ressources.",
     "Les organisations collaborent : partenariats public-privé (PPP) et partenariats entre entreprises et organisations de la société civile."
   ],
   sections: [
@@ -32,7 +32,7 @@ window.CHAPITRES.push({
     ]},
     { n: 'II', t: "Les éléments caractéristiques d'une organisation", parts: [
       { t: '', html:
-        "<p>Les organisations se distinguent par un grand nombre de <b>critères</b> :</p><ul><li><mark>Type de production</mark> : biens et/ou services <b>marchands</b> (entreprises privées) ou <b>non marchands</b> (organisations publiques).</li><li><mark>Secteur d'activité</mark> : <b>primaire</b> (exploitation des ressources naturelles : agriculture, pêche, forêts, mines), <b>secondaire</b> (transformation des matières premières : industrie, construction), <b>tertiaire</b> (services marchands et non marchands).</li><li><mark>Statut juridique</mark> : fixe le cadre légal et les obligations de l'organisation ; il a un impact important sur son fonctionnement et son développement.</li><li><mark>Nationalité</mark> : déterminée par le lieu du <b>siège social</b>.</li><li><mark>Origine du financement</mark> : <b>entreprises privées</b> → financements privés (emprunts, bénéfices…), parfois des subventions ; <b>organisations publiques</b> → surtout la fiscalité (impôts et cotisations) et une partie du prix payée par l'usager ; <b>entreprises publiques</b> → soutien de l'État et revenus de leur activité marchande ; <b>OSC</b> → cotisations, subventions, dons et legs, actions de vente dont les bénéfices sont réinvestis.</li><li><mark>Taille</mark> (nombre de salariés) : <b>TPE</b> moins de 10 ; <b>PME</b> de 10 à 249 ; <b>ETI</b> de 250 à 4 999 ; <b>GE</b> 5 000 ou plus.</li><li><mark>Champ d'action géographique</mark> : la zone où s'étend l'activité : <b>local, national ou international</b>.</li></ul>" }
+        "<p>Les organisations se distinguent par un grand nombre de <b>critères</b> :</p><ul><li><mark>Type de production</mark> : biens et/ou services <b>marchands</b> (entreprises privées) ou <b>non marchands</b> (organisations publiques).</li><li><mark>Secteur d'activité</mark> : <b>primaire</b> (exploitation des ressources naturelles : agriculture, pêche, forêts, mines), <b>secondaire</b> (transformation des matières premières : industrie, construction), <b>tertiaire</b> (services marchands et non marchands).</li><li><mark>Statut juridique</mark> : fixe le cadre légal et les obligations de l'organisation ; il a un impact important sur son fonctionnement et son développement.</li><li><mark>Nationalité</mark> : déterminée par le lieu du <b>siège social</b>.</li><li><mark>Origine du financement</mark> : <b>entreprises privées</b> → financements privés (emprunts, bénéfices…), parfois des subventions ; <b>organisations publiques</b> → surtout la fiscalité (impôts et cotisations) et une partie du prix payée par l'usager ; <b>entreprises publiques</b> → soutien de l'État et revenus de leur activité marchande ; <b>OSC</b> → cotisations, subventions, dons et legs, actions de vente dont les bénéfices sont réinvestis.</li><li><mark>Taille</mark> (nombre de salariés) : <b>TPE</b> moins de 10 ; <b>PME</b> de 10 à 249 ; <b>ETI</b> de 250 à 4 999 ; <b>GE</b> 5 000 ou plus.</li><li><mark>Champ d'action géographique</mark> : la zone où s'étend l'activité : <b>local, national ou international</b>.</li><li><mark>Ressources</mark> : <b>humaines, financières, matérielles, immatérielles et technologiques</b> (voir le chapitre 1).</li></ul><p>On y ajoute le <b>but</b> et les <b>finalités</b> (partie I) : la grille complète est dans la fiche méthode « Caractériser une organisation ».</p>" }
     ]},
     { n: 'III', t: "Les relations entre les différents types d'organisation", parts: [
       { t: 'A. Les partenariats public-privé (PPP)', html:
@@ -82,12 +82,14 @@ window.CHAPITRES.push({
         "==ONG== : intérêt public (Greenpeace)"] }] },
     { titre: 'Les critères pour caractériser', blocs: [
       { li: [
+        "**But** et **finalités**",
         "**Production** : ==marchande== ou ==non marchande==",
-        "**Secteur** : primaire, secondaire, tertiaire",
+        "**Secteur** : privé ou public",
+        "**Secteur d'activité** : primaire, secondaire, tertiaire",
         "**Statut juridique** · **nationalité** (siège social)",
-        "**Financement** : privé ou public",
         "**Taille** : ==TPE <10== · ==PME <250== · ==ETI <5 000== · ==GE==",
-        "**Champ géographique** : local, national, international"] }] },
+        "**Champ géographique** : local, national, international",
+        "**Ressources** : humaines, financières, matérielles, immatérielles"] }] },
     { titre: 'Les organisations coopèrent', blocs: [
       { box: 'Partenariat public-privé', t: "Contrat ==de longue durée== : l'entreprise **finance, construit ou gère** un équipement public et est payée sur plusieurs années. Ex. : LGV Tours–Bordeaux (LISEA)." },
       { box: 'Entreprise + association', t: "L'entreprise reverse une part de ses bénéfices : elle montre sa ==finalité sociétale==." }] },
@@ -95,7 +97,7 @@ window.CHAPITRES.push({
       { li: [
         "**Lucratif** = entreprises privées ; **non lucratif** = publiques et OSC.",
         "Organisations publiques : ==intérêt général== et service public.",
-        "Pour caractériser : ==7 critères== (production, secteur, statut, nationalité, financement, taille, zone).",
+        "Pour caractériser : passer ==toute la grille==, ressources comprises.",
         "Public et privé collaborent : les ==PPP==."] }] }
   ],
   carte: {
@@ -104,7 +106,7 @@ window.CHAPITRES.push({
       { t: 'Entreprises privées', c: '#e8467f', f: ['But lucratif', 'Finalité économique', 'Sociale, sociétale, environnementale', 'Démarche RSE'] },
       { t: 'Organisations publiques', c: '#3b82f6', f: ['Intérêt général', 'Service public non marchand', 'Centrales · locales · sécurité sociale', 'Entreprises publiques (EDF)'] },
       { t: 'Société civile', c: '#1fae6a', f: ['But non lucratif', 'Associations', 'Syndicats', 'Fondations · ONG'] },
-      { t: 'Critères', c: '#f08a24', f: ['Production · secteur', 'Statut · nationalité', 'Financement', 'Taille : TPE, PME, ETI, GE', 'Champ géographique'] },
+      { t: 'Critères', c: '#f08a24', f: ['But · finalités', 'Production · secteur', 'Statut · nationalité', 'Taille : TPE, PME, ETI, GE', 'Champ géographique', 'Ressources'] },
       { t: 'Partenariats', c: '#8b5cf6', f: ['PPP : collectivité + entreprise', 'Longue durée', 'Ex. : LGV Tours–Bordeaux', 'Entreprise + association'] }
     ]
   },
@@ -124,7 +126,7 @@ window.CHAPITRES.push({
     { id: 'f13', r: 'Définition', q: 'Syndicat', a: "Association de personnes qui défendent des intérêts professionnels communs. Ex. : la CGT." },
     { id: 'f14', r: 'Définition', q: 'Fondation', a: "Organisation créée par des donateurs pour accomplir une œuvre d'intérêt général. Ex. : l'Institut Pasteur." },
     { id: 'f15', r: 'Définition', q: 'ONG', a: "Organisation non gouvernementale : organisation d'intérêt public. Ex. : Greenpeace." },
-    { id: 'f16', r: 'Question de cours', q: "Les 7 critères pour caractériser une organisation", a: "Type de production, secteur d'activité, statut juridique, nationalité, origine du financement, taille, champ d'action géographique." },
+    { id: 'f16', r: 'Question de cours', q: "Les critères pour caractériser une organisation", a: "But et finalités, secteur (privé ou public), secteur d'activité, type de production, statut juridique, taille, champ géographique, nationalité, ressources (humaines, financières, matérielles, immatérielles, technologiques)." },
     { id: 'f17', r: 'Question de cours', q: "Les 3 secteurs d'activité", a: "Primaire : ressources naturelles. Secondaire : transformation des matières premières. Tertiaire : services marchands et non marchands." },
     { id: 'f18', r: 'Question de cours', q: "Comment déterminer la nationalité d'une organisation ?", a: "Par le lieu de son siège social." },
     { id: 'f19', r: 'Question de cours', q: 'Les 4 tailles d’entreprise', a: "TPE : moins de 10 salariés. PME : 10 à 249. ETI : 250 à 4 999. GE : 5 000 ou plus." },
