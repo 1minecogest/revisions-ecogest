@@ -32,5 +32,12 @@ window.CATALOGUE = [
 ];
 /* couleur de chaque matière = couleur de sa famille (économie-droit : bleu et vert) */
 window.CATALOGUE.forEach(n => n.matieres.forEach(m => { const d = window.DOMAINES[m.dom]; m.c = d.c; m.ct = d.txt || ''; m.on = d.on || ''; if (m.dom2) m.c2 = window.DOMAINES[m.dom2].c; }));
-/* Texte « Qui sommes-nous ? » de l'accueil (à personnaliser) */
-window.PRESENTATION = "Basés en Alsace, nous sommes Margaux, professeure d'économie-gestion, et Alexandre, expert-comptable mémorialiste. Nous avons créé 1minecogest parce que les élèves et les étudiants manquent souvent de contenus simples et ludiques pour réviser sur les réseaux. Notre mission : changer ça, une minute à la fois !";
+/* Rubrique « Qui sommes-nous ? » de l'accueil */
+window.EQUIPE = {
+  lieu: 'Basés en Alsace',
+  membres: [
+    { prenom: 'Margaux', role: "Professeure d'économie-gestion", dom: 'management' },
+    { prenom: 'Alexandre', role: 'Expert-comptable mémorialiste', dom: 'gestion' }
+  ],
+  mission: "Les élèves et les étudiants manquent souvent de contenus simples et ludiques pour réviser sur les réseaux. On change ça, une minute à la fois !"
+};

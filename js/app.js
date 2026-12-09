@@ -49,22 +49,30 @@ function vAccueil() {
     chs = `<section class="chl" style="--c:${M.c}${M.ct ? ';--ct:' + M.ct : ''}${M.on ? ';--on:' + M.on : ''}"><h2>${esc(M.nom)} · ${esc(N.nom)}</h2>${plan.length ? `<p class="sub">Le programme officiel, question par question. Clique sur un chapitre prêt pour réviser.</p>${themes}` : ''}${rest.length ? `<div class="pth"><h3>${plan.length ? 'Autres chapitres' : 'Chapitres'}</h3><div class="chg">${rest.map(card).join('')}</div></div>` : ''}</section>`;
   }
   const DM = window.DOMAINES || {}, fam = ['management', 'gestion', 'eco', 'droit'].filter(k => DM[k]);
-  /* introduction présentée comme une fiche de révision (fond bristol à carreaux, surligneur, logo) */
+  /* introduction présentée comme une fiche de révision : fond bristol, surligneur, flèches dessinées */
   const N2 = DM.neutre || { c: '#e50000', hl: '#ffb8b0', bg: '#fbf9f6', grid: '#ece5db' };
+  const arrow = (k = 0) => `<svg class="iarr" viewBox="0 0 70 34" aria-hidden="true"><path d="${['M4 22 C18 6 38 30 60 15', 'M4 14 C20 30 40 4 60 18', 'M4 20 C22 10 34 26 60 16'][k % 3]}"/><path d="${['M50 9 L61 15 L51 23', 'M50 11 L61 18 L50 25', 'M50 9 L61 16 L51 24'][k % 3]}"/></svg>`;
+  const EQ = window.EQUIPE;
+  const etapes = [
+    ['Choisis ton niveau', 'de la 1re STMG aux études sup'],
+    ['Choisis ta matière', 'et découvre son <span class="hl">programme officiel</span>'],
+    ['Révise les notions', '<b>récap de cours</b>, <span class="hl">fiche de révision</span>, schémas, carte mentale'],
+    ['Entraîne-toi', '<span class="hl">flashcards</span>, <b>QCM</b>, <b>vrai ou faux</b> et tes erreurs à refaire']];
   const intro = `<section class="ifiche" style="--fc:${N2.c};--fh:${N2.hl};--fbg:${N2.bg};--fg:${N2.grid}">
-    <span class="itag">Présentation</span>
-    <h2><span class="hl">Bienvenue sur 1minecogest !</span></h2>
-    <p class="ilead">Ton espace pour réviser les <span class="hl">disciplines rattachées à l'économie-gestion</span>, du lycée jusqu'aux études supérieures. Tout suit les <b>programmes officiels</b>.</p>
-    <div class="iboxes">
-      <div class="ibox"><h3>Qui sommes-nous ?</h3><p>${esc(window.PRESENTATION || "Présentation de l'équipe à compléter.")}</p></div>
-      <div class="ibox"><h3>Revoir les notions</h3><ul><li>le <span class="hl">récap de cours</span> de chaque chapitre</li><li>une <span class="hl">fiche de révision</span> visuelle</li><li>des <b>schémas</b> et une <b>carte mentale</b></li></ul></div>
-      <div class="ibox"><h3>S'entraîner</h3><ul><li>des <span class="hl">flashcards</span> pour mémoriser</li><li>un <span class="hl">QCM</span> et un <span class="hl">vrai ou faux</span> corrigés</li><li>tes <b>erreurs</b> à refaire</li></ul></div>
-      <div class="ibox"><h3>La méthodologie</h3><p>Des <span class="hl">fiches outils</span> pour toutes les matières : répondre à une question, comprendre les <b>verbes de consigne</b>, analyser un document… <a href="#methode" data-go="methode">Voir les fiches outils →</a></p></div>
-    </div>
-    <div class="ifoot"><div><h3>Comment ça marche ?</h3><ol class="isteps"><li><b>Choisis ton niveau</b></li><li><b>Choisis ta matière</b></li><li><b>Ouvre un chapitre</b> et révise</li></ol>
-      <h3>Le code couleur</h3><ul class="ileg">${fam.map(k => `<li style="--c:${DM[k].c}"><i></i>${esc(DM[k].nom)}</li>`).join('')}<li style="--c:${DM.neutre ? DM.neutre.ui : '#9a7b55'}"><i></i>Méthodologie</li></ul>
-      <p class="inote">Ta progression reste sur ton appareil : pas de compte, rien n'est envoyé.</p></div>
+    <div class="ihero"><div><span class="itag">Présentation</span>
+      <h2><span class="hl">Bienvenue sur 1minecogest&nbsp;!</span></h2>
+      <p class="ilead">Ton espace pour réviser les <span class="hl">disciplines rattachées à l'économie-gestion</span>. Tout suit les <b>programmes officiels</b>.</p>
+      <ul class="iaud" aria-label="Pour qui ?"><li>Pré-bac STMG</li><li class="soon">BTS</li><li class="soon">DCG</li><li class="soon">DSCG</li></ul></div>
       ${window.LOGO ? `<div class="ilogo" role="img" aria-label="Une minute d'écogest"><i style="-webkit-mask-image:url(${LOGO.trait});mask-image:url(${LOGO.trait})"></i><img src="${LOGO.texte}" alt=""></div>` : ''}</div>
+    <h3 class="isec">Comment ça marche&nbsp;?</h3>
+    <div class="iflow">${etapes.map(([t, d], i) => `${i ? arrow(i) : ''}<div class="istep"><b class="inum">${i + 1}</b><h4>${t}</h4><p>${d}</p></div>`).join('')}</div>
+    <div class="imethod">${arrow(2)}<a class="istep inote2" href="#methode" data-go="methode"><h4>Besoin d'aide pour rédiger&nbsp;?</h4><p>Les <span class="hl">fiches outils</span> de la <b>Méthodologie</b> : répondre à une question, verbes de consigne, analyse de document… →</p></a></div>
+    ${EQ ? `<h3 class="isec">Qui sommes-nous&nbsp;?</h3>
+    <div class="iteam"><div class="iduo">${EQ.membres.map((m, i) => { const d = DM[m.dom] || N2; return `<div class="iperso" style="--pc:${d.c};--pon:${d.on || '#fff'}"><span class="iav">${esc(m.prenom[0])}</span><div><b>${esc(m.prenom)}</b><small>${esc(m.role)}</small></div></div>`; }).join('<span class="iand">&amp;</span>')}
+      <p class="ilieu">📍 ${esc(EQ.lieu)}</p></div>${arrow(1)}
+      <div class="ipostit"><b>Notre mission</b><p>${esc(EQ.mission)}</p></div></div>` : ''}
+    <div class="ileg-wrap"><ul class="ileg">${fam.map(k => `<li style="--c:${DM[k].c}"><i></i>${esc(DM[k].nom)}</li>`).join('')}<li style="--c:${DM.neutre ? DM.neutre.ui : '#9a7b55'}"><i></i>Méthodologie</li></ul>
+      <p class="inote">Ta progression reste sur ton appareil : pas de compte, rien n'est envoyé.</p></div>
   </section>`;
   return `${intro}<section class="home"><h2>Que veux-tu réviser ?</h2>
     <div class="niv" role="group" aria-label="Niveau">${CAT.map(n => n.avenir ? `<button class="soon" disabled>${esc(n.nom)}<span>à venir !</span></button>` : `<button class="${n.id === N.id ? 'on' : ''}" data-act="niv" data-id="${esc(n.id)}" aria-pressed="${n.id === N.id}">${esc(n.nom)}</button>`).join('')}</div>
