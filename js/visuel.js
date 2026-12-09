@@ -1,4 +1,5 @@
-/* Fiche de révision visuelle : diapositives dessinées en canvas, prêtes pour Instagram (4:5) et TikTok (9:16).
+/* Fiche de révision visuelle : diapositives dessinées en canvas, aux formats Instagram (4:5) et TikTok (9:16).
+   Les élèves les voient au format 4:5, sans téléchargement. Pour publier : node outils/exporter-fiches.js (PNG des deux formats).
    Contenu : champ  visuel  du chapitre (voir t1c1.js). Dans les textes :
      ==notion==  → surligné (feutre, couleur du domaine)
      **mot**     → en gras
@@ -177,39 +178,17 @@
 
   let fmt = 'ig', ready = null, dl;
   const fontsReady = () => ready || (ready = Promise.all([`80px "Bagel Fat One"`, `500 40px Fredoka`, `600 40px Fredoka`, `700 40px Fredoka`].map(f => document.fonts.load(f))).catch(() => {}));
-  /* enregistrement : capacité « downloads » dans l'artefact Claude, lien classique ailleurs (GitHub Pages) */
-  const saver = () => dl || (dl = (window.claude && window.claude.use ? window.claude.use('downloads') : Promise.resolve(null)).catch(() => null));
-
-  async function save(cv, name) {
-    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-    const d = await saver();
-    if (d) { try { await d.save({ filename: name, data: blob }); return true; } catch (e) { if (e && e.code === 'declined') return false; } }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); return true;
-  }
-
   window.VISUEL = {
     view(ch) {
       if (!ch.visuel) return `<div class="empty"><h2>Pas encore de fiche de révision pour ce chapitre</h2></div>`;
       const n = ch.visuel.length;
-      return `<div class="vbar"><div class="seg" role="group" aria-label="Format">${Object.entries(FMT).map(([k, f]) => `<button data-act="vfmt" data-id="${k}" class="${k === fmt ? 'on' : ''}" aria-pressed="${k === fmt}">${f.nom}</button>`).join('')}</div>
-        <button class="btn" data-act="vall">Télécharger les ${n} images</button><span class="vmsg" id="vmsg" role="status"></span></div>
-        <p class="sub" style="margin:0 0 14px">Une fiche en ${n} images, à faire défiler comme un carrousel. Format ${FMT[fmt].nom}, en 1080 × ${FMT[fmt].h} pixels.</p>
-        <div class="vgrid ${fmt}">${ch.visuel.map((s, i) => `<figure class="vslide"><canvas id="vs${i}" width="1080" height="${FMT[fmt].h}" aria-label="Image ${i + 1} : ${String(s.titre || ch.titre).replace(/[<>"&]/g, '')}"></canvas><figcaption><span>${i + 1}. ${String(s.cover ? 'Couverture' : s.titre).replace(/[<>&]/g, '')}</span><button class="btn ghost" data-act="vone" data-id="${i}">Télécharger</button></figcaption></figure>`).join('')}</div>`;
+      return `<p class="sub" style="margin:0 0 14px">L'essentiel du chapitre en ${n} images, à faire défiler.</p>
+        <div class="vgrid ${fmt}">${ch.visuel.map((s, i) => `<figure class="vslide"><canvas id="vs${i}" width="1080" height="${FMT[fmt].h}" aria-label="Image ${i + 1} : ${String(s.titre || ch.titre).replace(/[<>"&]/g, '')}"></canvas><figcaption><span>${i + 1}. ${String(s.cover ? 'Couverture' : s.titre).replace(/[<>&]/g, '')}</span></figcaption></figure>`).join('')}</div>`;
     },
     async draw(ch, dom) {
       if (!ch.visuel) return; await fontsReady(); const L = await logoReady();
       ch.visuel.forEach((s, i) => { const cv = document.getElementById('vs' + i); if (cv) slide(cv, ch, s, i, ch.visuel.length, fmt, dom, L); });
     },
-    setFmt(k) { if (FMT[k]) fmt = k; },
-    async one(ch, i) { const cv = document.getElementById('vs' + i); if (cv) return save(cv, `${ch.id}-${fmt === 'ig' ? 'instagram' : 'tiktok'}-${String(i + 1).padStart(2, '0')}.png`); },
-    async all(ch, msg) {
-      for (let i = 0; i < ch.visuel.length; i++) {
-        msg(`Image ${i + 1} sur ${ch.visuel.length}…`);
-        const ok = await this.one(ch, i); if (ok === false) { msg('Téléchargement annulé.'); return; }
-        await new Promise(r => setTimeout(r, 400));
-      }
-      msg('Terminé : ' + ch.visuel.length + ' images enregistrées.');
-    }
+    setFmt(k) { if (FMT[k]) fmt = k; }
   };
 })();

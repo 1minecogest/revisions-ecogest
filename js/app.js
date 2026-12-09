@@ -248,9 +248,6 @@ document.addEventListener('click', e => {
   else if (a === 'niv') { sel0 = { niv: id, mat: null }; store.set('revstmg:sel', sel0); }
   else if (a === 'mat') { sel0.mat = sel0.mat === id ? null : id; store.set('revstmg:sel', sel0); }
   else if (a === 'chap') { loadCh(id); picked = true; if (tab === 'fiche') render(); else go('fiche'); window.scrollTo(0, 0); return; }
-  else if (a === 'vfmt') VISUEL.setFmt(id);
-  else if (a === 'vone') { VISUEL.one(ch, +id); return; }
-  else if (a === 'vall') { VISUEL.all(ch, t => { const m = $('#vmsg'); if (m) m.textContent = t; }); return; }
   else if (a === 'qstart') startQuiz(id, +b.dataset.n);
   else if (a === 'qredo') { const errs = qz.items.filter((it, j) => !it.opts[qz.ans[j]].ok); qz = { kind: qz.kind, items: shuffle(errs).map(it => ({ ...it, opts: qz.kind === 'qcm' ? shuffle(it.opts) : it.opts })), i: 0, ans: errs.map(() => null), done: false }; }
   else if (a === 'qans') { answer(+id); return; }
