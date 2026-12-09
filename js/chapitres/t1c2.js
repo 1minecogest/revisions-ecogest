@@ -96,6 +96,7 @@ window.CHAPITRES.push({
     { titre: 'À retenir', blocs: [
       { li: [
         "**Lucratif** = entreprises privées ; **non lucratif** = publiques et OSC.",
+        "⚠️ **Exception** : les ==entreprises publiques== (EDF, SNCF) sont lucratives.",
         "Organisations publiques : ==intérêt général== et service public.",
         "Pour **caractériser** une organisation : but, finalités, production, statut, taille, zone, ==ressources==… (voir la fiche méthode).",
         "Public et privé collaborent : les ==PPP==."] }] }
