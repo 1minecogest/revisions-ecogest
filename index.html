@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>1minecogest</title>
+<!-- installation sur téléphone (écran d'accueil) : ignoré dans l'artefact Claude -->
+<link rel="manifest" href="manifest.webmanifest" data-pwa>
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png" data-pwa>
+<meta name="apple-mobile-web-app-title" content="1minecogest">
+<meta name="theme-color" content="#fbf9f6">
 <meta name="claude:search" content="Application de révision pour la 1re et la Terminale STMG : page d’accueil pour choisir son niveau et sa matière, puis récap de cours, schémas, carte mentale, flashcards, QCM et vrai ou faux sur un chapitre. On lit la fiche, retourne des cartes, répond à des quiz corrigés et suit sa progression. Style cahier pastel au surligneur avec onglets colorés, comme un bullet-journal ou une appli de quiz.">
 <meta name="description" content="Révisions de management 1re STMG : fiche, schémas, carte mentale, flashcards, QCM et vrai/faux.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,6 +22,7 @@
   <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#b79cff"/><rect x="9" y="8" width="22" height="26" rx="4" fill="#fff"/><rect x="13" y="14" width="14" height="4" rx="2" fill="#ffe680"/><rect x="13" y="21" width="10" height="3" rx="1.5" fill="#ff8fc1"/><rect x="13" y="27" width="12" height="3" rx="1.5" fill="#7ee0b0"/><circle cx="29" cy="30" r="6" fill="#ff8fc1"/><path d="M26.5 30l2 2 3.5-4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div><b>1minecogest</b><span>Du pré-bac aux études sup !</span></div></div>
   <nav class="tabs" aria-label="Outils de révision">
     <a href="#accueil" data-tab="accueil" style="--k:#c0399b"><i><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></i><span class="lg">Accueil</span><span class="sm">Accueil</span></a>
+    <a href="#reviser" data-tab="reviser" style="--k:#5b6cff"><i><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/><path d="M9 8h6M9 11h4"/></svg></i><span class="lg">Réviser</span><span class="sm">Réviser</span></a>
     <a href="#methode" data-tab="methode" style="--k:#9a7b55"><i><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></i><span class="lg">Méthodologie</span><span class="sm">Méthode</span></a>
     <div class="tools" id="tools" hidden><div class="chlab" id="chLab"></div>
     <a href="#fiche" data-tab="fiche" style="--k:#7c4dff"><i><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12h7M9 16h5"/></svg></i><span class="lg">Récap de cours</span><span class="sm">Cours</span></a>

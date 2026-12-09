@@ -5,7 +5,10 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const CHS = window.CHAPITRES || [];
-const TABS = { accueil: 'Accueil', fiche: 'Récap de cours', visuel: 'Fiche de révision', schemas: 'Schémas', carte: 'Carte mentale', flash: 'Flashcards', qcm: 'QCM', vf: 'Vrai ou faux', methode: 'Méthodologie' };
+let installEvt = null; // proposition d'installation (Android / Chrome)
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab === 'accueil') render(); });
+const GEN = ['accueil', 'reviser', 'methode']; // onglets généraux (hors chapitre)
+const TABS = { accueil: 'Accueil', reviser: 'Réviser', fiche: 'Récap de cours', visuel: 'Fiche de révision', schemas: 'Schémas', carte: 'Carte mentale', flash: 'Flashcards', qcm: 'QCM', vf: 'Vrai ou faux', methode: 'Méthodologie' };
 const SECC = ['#e8467f', '#3b82f6', '#f08a24', '#1fae6a', '#8b5cf6'];
 const CAT = window.CATALOGUE || [];
 let picked = false, ch = CHS[0], tab = 'accueil', sel0 = { niv: (CAT[0] || {}).id, mat: null }, prog = {}, fs = null, qz = null, mmHide = false, mmOpen = {};
@@ -33,6 +36,48 @@ function domOf(c) {
   return D[k] || D.neutre;
 }
 function vAccueil() {
+  const DM = window.DOMAINES || {}, fam = ['management', 'gestion', 'eco', 'droit'].filter(k => DM[k]);
+  /* introduction présentée comme une fiche de révision : fond bristol, surligneur, flèches dessinées */
+  const N2 = DM.neutre || { c: '#e50000', hl: '#ffb8b0', bg: '#fbf9f6', grid: '#ece5db' };
+  const arrow = (k = 0) => `<svg class="iarr" viewBox="0 0 70 34" aria-hidden="true"><path d="${['M4 22 C18 6 38 30 60 15', 'M4 14 C20 30 40 4 60 18', 'M4 20 C22 10 34 26 60 16'][k % 3]}"/><path d="${['M50 9 L61 15 L51 23', 'M50 11 L61 18 L50 25', 'M50 9 L61 16 L51 24'][k % 3]}"/></svg>`;
+  const EQ = window.EQUIPE;
+  const etapes = [
+    ['Choisis ton niveau', 'dans l\'onglet <b>Réviser</b>, de la 1re STMG aux études sup'],
+    ['Choisis ta matière', 'et découvre son <span class="hl">programme officiel</span>'],
+    ['Révise les notions', '<b>récap de cours</b>, <span class="hl">fiche de révision</span>, schémas, carte mentale'],
+    ['Entraîne-toi', '<span class="hl">flashcards</span>, <b>QCM</b>, <b>vrai ou faux</b> et tes erreurs à refaire']];
+  const intro = `<section class="ifiche" style="--fc:${N2.c};--fh:${N2.hl};--fbg:${N2.bg};--fg:${N2.grid}">
+    <div class="ihero"><div><span class="itag">Présentation</span>
+      <h2><span class="hl">Bienvenue sur 1minecogest&nbsp;!</span></h2>
+      <p class="ilead">Ton espace pour réviser les <span class="hl">disciplines rattachées à l'économie-gestion</span>. Tout suit les <b>programmes officiels</b>.</p>
+      <a class="icta" href="#reviser" data-go="reviser">Commencer à réviser →</a>
+      <ul class="iaud" aria-label="Pour qui ?"><li>Pré-bac STMG</li><li class="soon">BTS</li><li class="soon">DCG</li><li class="soon">DSCG</li></ul></div>
+      ${window.LOGO ? `<div class="ilogo" role="img" aria-label="Une minute d'écogest"><i style="-webkit-mask-image:url(${LOGO.trait});mask-image:url(${LOGO.trait})"></i><img src="${LOGO.texte}" alt=""></div>` : ''}</div>
+    <h3 class="isec">Comment ça marche&nbsp;?</h3>
+    <div class="iflow">${etapes.map(([t, d], i) => `${i ? arrow(i) : ''}<${i < 2 ? 'a href="#reviser" data-go="reviser"' : 'div'} class="istep"><b class="inum">${i + 1}</b><h4>${t}</h4><p>${d}</p></${i < 2 ? 'a' : 'div'}>`).join('')}</div>
+    <div class="imethod">${arrow(2)}<a class="istep inote2" href="#methode" data-go="methode"><h4>Besoin d'aide pour rédiger&nbsp;?</h4><p>Les <span class="hl">fiches outils</span> de la <b>Méthodologie</b> : répondre à une question, verbes de consigne, analyse de document… →</p></a></div>
+    ${EQ ? `<h3 class="isec">Qui sommes-nous&nbsp;?</h3>
+    <div class="iteam"><div class="iduo">${EQ.membres.map((m, i) => { const d = DM[m.dom] || N2; return `<div class="iperso" style="--pc:${d.c};--pon:${d.on || '#fff'}"><span class="iav">${esc(m.prenom[0])}</span><div><b>${esc(m.prenom)}</b><small>${esc(m.role)}</small></div></div>`; }).join('<span class="iand">&amp;</span>')}
+      <p class="ilieu">📍 ${esc(EQ.lieu)}</p></div>${arrow(1)}
+      <div class="ipostit"><b>Notre mission</b><p>${esc(EQ.mission)}</p></div></div>` : ''}
+    <div class="ileg-wrap"><ul class="ileg">${fam.map(k => `<li style="--c:${DM[k].c}"><i></i>${esc(DM[k].nom)}</li>`).join('')}<li style="--c:${DM.neutre ? DM.neutre.ui : '#9a7b55'}"><i></i>Méthodologie</li></ul>
+      <p class="inote">Ta progression reste sur ton appareil : pas de compte, rien n'est envoyé.</p></div>
+  </section>`;
+  /* installer le site sur son téléphone (raccourci sur l'écran d'accueil) */
+  const install = `<section class="ifiche iinst" style="--fc:${N2.c};--fh:${N2.hl};--fbg:${N2.bg};--fg:${N2.grid}">
+    <h3 class="isec" style="margin-top:0">Mets 1minecogest sur ton téléphone&nbsp;!</h3>
+    <p class="ilead">Ajoute le site sur ton <span class="hl">écran d'accueil</span> : il s'ouvre comme une appli, en un clic, sans rien télécharger sur un store.</p>
+    ${installEvt ? '<button class="icta" data-act="install">Installer l’appli</button>' : ''}
+    <div class="iosand">
+      <div class="istep"><h4>Sur iPhone (Safari)</h4><ol><li>Ouvre le site dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> <span class="ico">⬆︎</span> en bas de l'écran.</li><li>Choisis <span class="hl">Sur l'écran d'accueil</span>, puis <b>Ajouter</b>.</li></ol></div>
+      <div class="istep"><h4>Sur Android (Chrome)</h4><ol><li>Ouvre le site dans <b>Chrome</b>.</li><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <span class="hl">Ajouter à l'écran d'accueil</span> ou <b>Installer l'appli</b>.</li></ol></div>
+    </div>
+    <p class="inote">L'icône 1minecogest apparaît alors à côté de tes autres applis.</p>
+  </section>`;
+  return intro + install;
+}
+
+function vReviser() {
   const N = CAT.find(n => n.id === sel0.niv && !n.avenir) || CAT.find(n => !n.avenir);
   const PR = window.PROGRAMMES || {}, nq = id => (PR[N.id + '/' + id] || []).reduce((t, th) => t + th.q.length, 0);
   const mats = N.matieres.map(m => { const n = chOf(N.id, m.id).length, q = nq(m.id); return `<button class="mat${sel0.mat === m.id ? ' on' : ''}" style="--c:${m.c}${m.ct ? ';--ct:' + m.ct : ''}${m.on ? ';--on:' + m.on : ''}" data-act="mat" data-id="${esc(m.id)}" aria-pressed="${sel0.mat === m.id}"><i${m.c2 ? ` style="background:linear-gradient(135deg,${m.c} 50%,${m.c2} 50%)"` : ''}>${esc(m.ico)}</i><span>${m.sous ? `<small class="msous">${esc(m.sous)}</small>` : ''}<b>${esc(m.nom)}</b><small>${n ? n + ' chapitre' + (n > 1 ? 's' : '') + ' prêt' + (n > 1 ? 's' : '') : 'Chapitres à venir'}${q ? ' · ' + q + ' questions au programme' : ''}</small></span></button>`; }).join('');
@@ -48,36 +93,11 @@ function vAccueil() {
     const rest = L.filter(c => !seen.has(c.id));
     chs = `<section class="chl" style="--c:${M.c}${M.ct ? ';--ct:' + M.ct : ''}${M.on ? ';--on:' + M.on : ''}"><h2>${esc(M.nom)} · ${esc(N.nom)}</h2>${plan.length ? `<p class="sub">Le programme officiel, question par question. Clique sur un chapitre prêt pour réviser.</p>${themes}` : ''}${rest.length ? `<div class="pth"><h3>${plan.length ? 'Autres chapitres' : 'Chapitres'}</h3><div class="chg">${rest.map(card).join('')}</div></div>` : ''}</section>`;
   }
-  const DM = window.DOMAINES || {}, fam = ['management', 'gestion', 'eco', 'droit'].filter(k => DM[k]);
-  /* introduction présentée comme une fiche de révision : fond bristol, surligneur, flèches dessinées */
-  const N2 = DM.neutre || { c: '#e50000', hl: '#ffb8b0', bg: '#fbf9f6', grid: '#ece5db' };
-  const arrow = (k = 0) => `<svg class="iarr" viewBox="0 0 70 34" aria-hidden="true"><path d="${['M4 22 C18 6 38 30 60 15', 'M4 14 C20 30 40 4 60 18', 'M4 20 C22 10 34 26 60 16'][k % 3]}"/><path d="${['M50 9 L61 15 L51 23', 'M50 11 L61 18 L50 25', 'M50 9 L61 16 L51 24'][k % 3]}"/></svg>`;
-  const EQ = window.EQUIPE;
-  const etapes = [
-    ['Choisis ton niveau', 'de la 1re STMG aux études sup'],
-    ['Choisis ta matière', 'et découvre son <span class="hl">programme officiel</span>'],
-    ['Révise les notions', '<b>récap de cours</b>, <span class="hl">fiche de révision</span>, schémas, carte mentale'],
-    ['Entraîne-toi', '<span class="hl">flashcards</span>, <b>QCM</b>, <b>vrai ou faux</b> et tes erreurs à refaire']];
-  const intro = `<section class="ifiche" style="--fc:${N2.c};--fh:${N2.hl};--fbg:${N2.bg};--fg:${N2.grid}">
-    <div class="ihero"><div><span class="itag">Présentation</span>
-      <h2><span class="hl">Bienvenue sur 1minecogest&nbsp;!</span></h2>
-      <p class="ilead">Ton espace pour réviser les <span class="hl">disciplines rattachées à l'économie-gestion</span>. Tout suit les <b>programmes officiels</b>.</p>
-      <ul class="iaud" aria-label="Pour qui ?"><li>Pré-bac STMG</li><li class="soon">BTS</li><li class="soon">DCG</li><li class="soon">DSCG</li></ul></div>
-      ${window.LOGO ? `<div class="ilogo" role="img" aria-label="Une minute d'écogest"><i style="-webkit-mask-image:url(${LOGO.trait});mask-image:url(${LOGO.trait})"></i><img src="${LOGO.texte}" alt=""></div>` : ''}</div>
-    <h3 class="isec">Comment ça marche&nbsp;?</h3>
-    <div class="iflow">${etapes.map(([t, d], i) => `${i ? arrow(i) : ''}<div class="istep"><b class="inum">${i + 1}</b><h4>${t}</h4><p>${d}</p></div>`).join('')}</div>
-    <div class="imethod">${arrow(2)}<a class="istep inote2" href="#methode" data-go="methode"><h4>Besoin d'aide pour rédiger&nbsp;?</h4><p>Les <span class="hl">fiches outils</span> de la <b>Méthodologie</b> : répondre à une question, verbes de consigne, analyse de document… →</p></a></div>
-    ${EQ ? `<h3 class="isec">Qui sommes-nous&nbsp;?</h3>
-    <div class="iteam"><div class="iduo">${EQ.membres.map((m, i) => { const d = DM[m.dom] || N2; return `<div class="iperso" style="--pc:${d.c};--pon:${d.on || '#fff'}"><span class="iav">${esc(m.prenom[0])}</span><div><b>${esc(m.prenom)}</b><small>${esc(m.role)}</small></div></div>`; }).join('<span class="iand">&amp;</span>')}
-      <p class="ilieu">📍 ${esc(EQ.lieu)}</p></div>${arrow(1)}
-      <div class="ipostit"><b>Notre mission</b><p>${esc(EQ.mission)}</p></div></div>` : ''}
-    <div class="ileg-wrap"><ul class="ileg">${fam.map(k => `<li style="--c:${DM[k].c}"><i></i>${esc(DM[k].nom)}</li>`).join('')}<li style="--c:${DM.neutre ? DM.neutre.ui : '#9a7b55'}"><i></i>Méthodologie</li></ul>
-      <p class="inote">Ta progression reste sur ton appareil : pas de compte, rien n'est envoyé.</p></div>
-  </section>`;
-  return `${intro}<section class="home"><h2>Que veux-tu réviser ?</h2>
+  return `<section class="home"><h2>Que veux-tu réviser ?</h2>
     <div class="niv" role="group" aria-label="Niveau">${CAT.map(n => n.avenir ? `<button class="soon" disabled>${esc(n.nom)}<span>à venir !</span></button>` : `<button class="${n.id === N.id ? 'on' : ''}" data-act="niv" data-id="${esc(n.id)}" aria-pressed="${n.id === N.id}">${esc(n.nom)}</button>`).join('')}</div>
     <div class="mats">${mats}</div>${chs}</section>`;
 }
+
 
 /* ---------- méthodologie : fiches outils ---------- */
 function vMethode() {
@@ -235,18 +255,18 @@ function render() {
   document.body.dataset.tab = tab;
   document.title = '1minecogest · ' + TABS[tab];
   $('#screenTitle').textContent = TABS[tab];
-  $('#chapSub').textContent = tab === 'accueil' || tab === 'methode' ? '1minecogest' : ch.matiere + ' · ' + ch.court;
+  $('#chapSub').textContent = tab === 'accueil' || tab === 'methode' || tab === 'reviser' ? '1minecogest' : ch.matiere + ' · ' + ch.court;
   fillSel();
   $('#tools').hidden = !picked; document.body.classList.toggle('nopick', !picked);
   $('#chLab').innerHTML = `<small>${esc(ch.matiere)}</small><b>${esc(ch.titre)}</b>`;
   document.querySelectorAll('.tabs a').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   const band = $('#band'); band.hidden = tab !== 'fiche';
   if (tab === 'fiche') { $('#bandTheme').textContent = ch.matiere + ' · ' + ch.theme; $('#bandTitle').textContent = ch.titre; $('#bandIntro').textContent = ch.intro; $('#kpis').innerHTML = kpis(); }
-  $('#view').innerHTML = tab === 'accueil' ? vAccueil() : tab === 'methode' ? vMethode() : tab === 'fiche' ? vFiche() : tab === 'schemas' ? vSchemas() : tab === 'visuel' ? VISUEL.view(ch) : tab === 'carte' ? vCarte() : tab === 'flash' ? vFlash() : vQuiz(tab);
+  $('#view').innerHTML = tab === 'accueil' ? vAccueil() : tab === 'reviser' ? vReviser() : tab === 'methode' ? vMethode() : tab === 'fiche' ? vFiche() : tab === 'schemas' ? vSchemas() : tab === 'visuel' ? VISUEL.view(ch) : tab === 'carte' ? vCarte() : tab === 'flash' ? vFlash() : vQuiz(tab);
   if (tab === 'carte') buildCarte();
   if (tab === 'visuel') VISUEL.draw(ch, domOf(ch));
 }
-function go(t) { if (!TABS[t]) t = 'accueil'; if (t !== 'accueil' && t !== 'methode') picked = true; if (t !== tab) { tab = t; if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); render(); window.scrollTo(0, 0); } }
+function go(t) { if (!TABS[t]) t = 'accueil'; if (!GEN.includes(t)) picked = true; if (t !== tab) { tab = t; if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); render(); window.scrollTo(0, 0); } }
 
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
@@ -268,6 +288,7 @@ document.addEventListener('click', e => {
   else if (a === 'niv') { sel0 = { niv: id, mat: null }; store.set('revstmg:sel', sel0); }
   else if (a === 'mat') { sel0.mat = sel0.mat === id ? null : id; store.set('revstmg:sel', sel0); }
   else if (a === 'chap') { loadCh(id); picked = true; if (tab === 'fiche') render(); else go('fiche'); window.scrollTo(0, 0); return; }
+  else if (a === 'install') { if (installEvt) { installEvt.prompt(); installEvt = null; } }
   else if (a === 'qstart') startQuiz(id, +b.dataset.n);
   else if (a === 'qredo') { const errs = qz.items.filter((it, j) => !it.opts[qz.ans[j]].ok); qz = { kind: qz.kind, items: shuffle(errs).map(it => ({ ...it, opts: qz.kind === 'qcm' ? shuffle(it.opts) : it.opts })), i: 0, ans: errs.map(() => null), done: false }; }
   else if (a === 'qans') { answer(+id); return; }
@@ -292,7 +313,7 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('hashchange', () => go(location.hash.slice(1)));
 const sel = $('#chapSel');
-function fillSel() { const L = CHS.filter(c => c.niv === ch.niv && c.mat === ch.mat); sel.innerHTML = L.map(c => `<option value="${esc(c.id)}">${esc(c.court)}</option>`).join(''); sel.value = ch.id; sel.hidden = tab === 'accueil' || tab === 'methode' || L.length < 2; }
+function fillSel() { const L = CHS.filter(c => c.niv === ch.niv && c.mat === ch.mat); sel.innerHTML = L.map(c => `<option value="${esc(c.id)}">${esc(c.court)}</option>`).join(''); sel.value = ch.id; sel.hidden = GEN.includes(tab) || L.length < 2; }
 sel.addEventListener('change', () => { loadCh(sel.value); render(); });
 const ro = new ResizeObserver(() => { if (tab === 'carte') drawLinks(); });
 ro.observe(document.body);
@@ -301,6 +322,6 @@ loadCh(store.get('revstmg:ch'));
 { const v = store.get('revstmg:sel'); if (v && CAT.some(n => n.id === v.niv)) sel0 = v; else sel0 = { niv: ch.niv, mat: ch.mat }; }
 sel.value = ch.id;
 tab = TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'accueil';
-picked = tab !== 'accueil' && tab !== 'methode';
+picked = !GEN.includes(tab);
 render();
 }
