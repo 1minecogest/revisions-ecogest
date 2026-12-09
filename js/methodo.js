@@ -25,40 +25,47 @@ window.METHODO = [
           { t: 'Organisation publique', c: '#3b82f6', d: "==intérêt général== · services non marchands" },
           { t: 'Société civile', c: '#1fae6a', d: 'but ==non lucratif== · associations, syndicats, ONG' }] },
         { p: "Piège : une **entreprise publique** (EDF, SNCF) est ==lucrative== et marchande." }] },
-      { titre: 'Étape 2 : la grille', blocs: [
+      { titre: 'Étape 2 : la grille (1/2)', blocs: [
+        { table: { head: ['Critère', 'Ce que je note'], rows: [
+          ['Type', 'privée · publique · OSC'],
+          ['But', 'lucratif ou ==non lucratif=='],
+          ['Finalités', 'économique · sociale · sociétale · intérêt général'],
+          ['Secteur', 'privé ou public'],
+          ['Activité', 'biens ou services · ==marchande== ou non'],
+          ["Secteur d'activité", 'primaire · secondaire · tertiaire'],
+          ['Statut juridique', 'SA, SARL · administration · association']] } }] },
+      { titre: 'Étape 2 : la grille (2/2)', blocs: [
+        { table: { head: ['Critère', 'Ce que je note'], rows: [
+          ['Taille', 'TPE · PME · ETI · GE'],
+          ['Champ géographique', 'local · régional · national · international'],
+          ['Nationalité', 'pays du ==siège social=='],
+          ['Ressources', 'humaines · financières · matérielles · immatérielles · technologiques']] } }] },
+      { titre: 'Focus sur les ressources', blocs: [
         { li: [
-          "**But** et **finalités**",
-          "**Secteur** : ==privé== ou ==public==",
-          "**Secteur d'activité** : primaire, secondaire, tertiaire",
-          "**Type de production** : marchande ou non",
-          "**Statut juridique** : SARL, SA, association…",
-          "**Taille** · **champ géographique** · **nationalité**"] }] },
-      { titre: 'Étape 3 : les ressources', blocs: [
-        { li: [
-          "**Financières** : ==à chiffrer== (apports, emprunts, subventions)",
-          "**Humaines** : ==nombre de postes== (salariés, bénévoles)",
-          "**Matérielles** : à lister ==et à chiffrer==",
-          "**Immatérielles** : à ==nommer== (marque, notoriété)",
-          "**Technologiques** : à ==nommer== (logiciel, brevet)"] }] },
-      { titre: 'La taille en un coup d’œil', blocs: [
+          "**Humaines** : les personnes qui ==travaillent== pour l'organisation (salariés, fonctionnaires, bénévoles). → **compter** les postes.",
+          "**Financières** : l'argent pour fonctionner et investir (apports, emprunts, bénéfices, subventions, dons). → **chiffrer** avec l'unité.",
+          "**Matérielles** : ce qu'on peut ==toucher== (locaux, machines, véhicules). → **lister** et chiffrer.",
+          "**Immatérielles** : sans existence physique (marque, notoriété, savoir-faire). → **nommer**.",
+          "**Technologiques** : issues de la technologie (logiciels, brevets). → **nommer**."] }] },
+      { titre: 'Focus sur la taille', blocs: [
+        { p: "Pour une entreprise, on compte le ==nombre de salariés== :" },
         { grid: [
           { t: 'TPE', d: 'moins de ==10== salariés' },
           { t: 'PME', d: 'de 10 à ==249== salariés' },
           { t: 'ETI', d: 'de 250 à ==4 999== salariés' },
           { t: 'GE', d: '==5 000== salariés ou plus' }] },
-        { p: "La **nationalité**, c'est le pays du ==siège social==, pas celui des clients." }] },
+        { p: "Pour une **association** : nombre d'==adhérents==, de bénévoles, d'actions menées." }] },
       { titre: 'Les pièges à éviter', blocs: [
         { li: [
           "Confondre **secteur** (privé / public) et **secteur d'activité** (primaire…).",
           "Répondre ==sans preuve== du document.",
           "Oublier de ==chiffrer== (effectif, montants).",
-          "Inventer : si l'info manque, écris ==« non précisé »==."] }] },
-      { titre: 'À retenir', blocs: [
-        { li: [
-          "Trouver la ==famille== (le but tranche).",
-          "Passer ==tous les critères== de la grille.",
-          "Chaque réponse = critère + réponse + ==preuve==.",
-          "Présenter en ==tableau== à deux colonnes."] }] }
+          "Inventer : si l'info manque, écris ==« non précisé »==.",
+          "**Collaborateurs = salariés**. Ce ne sont **pas** des actionnaires, et les clients ne sont pas des ressources humaines.",
+          "Le ==chiffre d'affaires== n'est **pas** une ressource financière.",
+          "Entreprise privée : n'oublie pas la ==finalité économique==.",
+          "Utilise toujours les ==chiffres les plus récents==, sauf consigne contraire.",
+          "Donne toujours ==l'unité== : « capital : 635 » ne veut rien dire, écris « 635 millions d'euros »."] }] }
     ],
     intro: "« Caractériser », c'est décrire une organisation avec les critères du cours, en justifiant chaque réponse par un élément du document. Une réponse sans preuve tirée de l'annexe ne rapporte pas tous les points.",
     etapes: [

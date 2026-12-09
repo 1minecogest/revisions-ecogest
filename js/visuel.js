@@ -3,7 +3,8 @@
    Contenu : champ  visuel  du chapitre (voir t1c1.js). Dans les textes :
      ==notion==  → surligné (feutre, couleur du domaine)
      **mot**     → en gras
-   Types de blocs : { p }, { li: [...] }, { box: titre, t }, { duo: [{t, d}, {t, d}] }, { grid: [{t, d, c}] } */
+   Types de blocs : { p }, { li: [...] }, { box: titre, t }, { duo: [{t, d}, {t, d}] }, { grid: [{t, d, c}] },
+     { table: { head: [col1, col2], rows: [[critère, texte], …] } } : tableau à deux colonnes, tracé à la main */
 (function () {
   const W = 1080, FMT = { ig: { h: 1350, nom: 'Instagram (4:5)' }, tt: { h: 1920, nom: 'TikTok (9:16)' } };
   const INK = '#2b2233', MUTE = '#7a6f80';
@@ -74,6 +75,22 @@
 
   function round(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 
+  /* trait de feutre tracé à la main : légèrement tremblé, qui déborde un peu aux extrémités */
+  function sketch(g, x1, y1, x2, y2, r, col, lw) {
+    const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len, over = 4 + r() * 8;
+    const ax = x1 - ux * over, ay = y1 - uy * over, bx = x2 + ux * (3 + r() * 9), by = y2 + uy * (3 + r() * 9);
+    const n = Math.max(2, Math.round(len / 120)), tilt = (r() - .5) * 6;
+    for (let pass = 0; pass < 2; pass++) {
+      g.beginPath(); g.moveTo(ax + (r() - .5) * 3, ay + (r() - .5) * 3);
+      for (let i = 1; i <= n; i++) {
+        const t = i / n, wob = (r() - .5) * (pass ? 5 : 7);
+        g.lineTo(ax + (bx - ax) * t - uy * (wob + tilt * t), ay + (by - ay) * t + ux * (wob + tilt * t));
+      }
+      g.strokeStyle = col; g.globalAlpha = pass ? .35 : .9; g.lineWidth = pass ? lw * .55 : lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+
   /* un bloc de contenu ; renvoie sa hauteur */
   function block(g, b, x, y, w, f, o, draw) {
     if (b.p != null) return rich(g, b.p, x, y, w, f, o, draw);
@@ -95,6 +112,35 @@
         round(g, x, y, w, h, 26); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 5; g.strokeStyle = o.c; g.stroke(); g.restore();
         g.font = `${th}px ${TITLE}`; g.fillStyle = o.t; g.fillText(b.box, x + pad, y + pad + th * .85);
         rich(g, b.t, x + pad, y + pad + th + f * .4, w - 2 * pad, f, o, true);
+      }
+      return h;
+    }
+    if (b.table) {
+      const T = b.table, fs = f * .92, padX = f * .55, padY = f * .5, kw = w * .36;
+      const head = T.head || null, hf = f * .95;
+      const rh = T.rows.map(([k, v]) => padY * 2 + Math.max(rich(g, '**' + k + '**', 0, 0, kw - 2 * padX, fs, o, false), rich(g, v, 0, 0, w - kw - 2 * padX, fs, o, false)));
+      const hh = head ? hf * 1.25 + padY * 2 : 0, h = hh + rh.reduce((a, c) => a + c, 0);
+      if (draw) {
+        const ink = '#3a2f44', lw = 4.2;
+        g.save(); g.fillStyle = '#fff'; g.globalAlpha = .82; g.fillRect(x, y, w, h); g.restore();
+        if (head) {  // titres de colonnes : surlignés au feutre
+          g.save(); g.globalAlpha = .55; g.fillStyle = o.hl; g.beginPath();
+          g.moveTo(x + 3, y + 4); g.lineTo(x + w - 2, y + 2 + o.r() * 4); g.lineTo(x + w - 4, y + hh - 3); g.lineTo(x + 2, y + hh - 1 - o.r() * 3); g.closePath(); g.fill(); g.restore();
+          g.font = `${hf}px ${TITLE}`; g.fillStyle = o.t;
+          g.fillText(head[0], x + padX, y + padY + hf * .95); g.fillText(head[1], x + kw + padX, y + padY + hf * .95);
+        }
+        let yy = y + hh;
+        T.rows.forEach(([k, v], i) => {
+          rich(g, '**' + k + '**', x + padX, yy + padY, kw - 2 * padX, fs, o, true);
+          rich(g, v, x + kw + padX, yy + padY, w - kw - 2 * padX, fs, o, true);
+          yy += rh[i];
+          if (i < T.rows.length - 1) sketch(g, x, yy, x + w, yy, o.r, ink, lw * .7);
+        });
+        // cadre et séparation des colonnes
+        sketch(g, x, y, x + w, y, o.r, ink, lw); sketch(g, x, y + h, x + w, y + h, o.r, ink, lw);
+        sketch(g, x, y, x, y + h, o.r, ink, lw); sketch(g, x + w, y, x + w, y + h, o.r, ink, lw);
+        sketch(g, x + kw, y, x + kw, y + h, o.r, ink, lw * .85);
+        if (head) sketch(g, x, y + hh, x + w, y + hh, o.r, ink, lw);
       }
       return h;
     }
