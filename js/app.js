@@ -8,7 +8,7 @@ const CHS = window.CHAPITRES || [];
 const TABS = { accueil: 'Accueil', fiche: 'Récap de cours', schemas: 'Schémas', carte: 'Carte mentale', flash: 'Flashcards', qcm: 'QCM', vf: 'Vrai ou faux' };
 const SECC = ['#e8467f', '#3b82f6', '#f08a24', '#1fae6a', '#8b5cf6'];
 const CAT = window.CATALOGUE || [];
-let ch = CHS[0], tab = 'accueil', sel0 = { niv: (CAT[0] || {}).id, mat: null }, prog = {}, fs = null, qz = null, mmHide = false, mmOpen = {};
+let picked = false, ch = CHS[0], tab = 'accueil', sel0 = { niv: (CAT[0] || {}).id, mat: null }, prog = {}, fs = null, qz = null, mmHide = false, mmOpen = {};
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -185,13 +185,15 @@ function render() {
   $('#screenTitle').textContent = TABS[tab];
   $('#chapSub').textContent = tab === 'accueil' ? 'Révisions ecogest' : ch.matiere + ' · ' + ch.court;
   fillSel();
+  $('#tools').hidden = !picked; document.body.classList.toggle('nopick', !picked);
+  $('#chLab').innerHTML = `<small>${esc(ch.matiere)}</small><b>${esc(ch.titre)}</b>`;
   document.querySelectorAll('.tabs a').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   const band = $('#band'); band.hidden = tab !== 'fiche';
   if (tab === 'fiche') { $('#bandTheme').textContent = ch.matiere + ' · ' + ch.theme; $('#bandTitle').textContent = ch.titre; $('#bandIntro').textContent = ch.intro; $('#kpis').innerHTML = kpis(); }
   $('#view').innerHTML = tab === 'accueil' ? vAccueil() : tab === 'fiche' ? vFiche() : tab === 'schemas' ? vSchemas() : tab === 'carte' ? vCarte() : tab === 'flash' ? vFlash() : vQuiz(tab);
   if (tab === 'carte') buildCarte();
 }
-function go(t) { if (!TABS[t]) t = 'accueil'; if (t !== tab) { tab = t; if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); render(); window.scrollTo(0, 0); } }
+function go(t) { if (!TABS[t]) t = 'accueil'; if (t !== 'accueil') picked = true; if (t !== tab) { tab = t; if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); render(); window.scrollTo(0, 0); } }
 
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
@@ -211,7 +213,7 @@ document.addEventListener('click', e => {
   else if (a === 'freset') { prog.known = []; saveP(); fs.i = 0; }
   else if (a === 'niv') { sel0 = { niv: id, mat: null }; store.set('revstmg:sel', sel0); }
   else if (a === 'mat') { sel0.mat = sel0.mat === id ? null : id; store.set('revstmg:sel', sel0); }
-  else if (a === 'chap') { loadCh(id); go('fiche'); return; }
+  else if (a === 'chap') { loadCh(id); picked = true; if (tab === 'fiche') render(); else go('fiche'); window.scrollTo(0, 0); return; }
   else if (a === 'qstart') startQuiz(id, +b.dataset.n);
   else if (a === 'qredo') { const errs = qz.items.filter((it, j) => !it.opts[qz.ans[j]].ok); qz = { kind: qz.kind, items: shuffle(errs).map(it => ({ ...it, opts: qz.kind === 'qcm' ? shuffle(it.opts) : it.opts })), i: 0, ans: errs.map(() => null), done: false }; }
   else if (a === 'qans') { answer(+id); return; }
@@ -245,5 +247,6 @@ loadCh(store.get('revstmg:ch'));
 { const v = store.get('revstmg:sel'); if (v && CAT.some(n => n.id === v.niv)) sel0 = v; else sel0 = { niv: ch.niv, mat: ch.mat }; }
 sel.value = ch.id;
 tab = TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'accueil';
+picked = tab !== 'accueil';
 render();
 }
