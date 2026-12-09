@@ -53,7 +53,7 @@ function vAccueil() {
   const N2 = DM.neutre || { c: '#e50000', hl: '#ffb8b0', bg: '#fbf9f6', grid: '#ece5db' };
   const intro = `<section class="ifiche" style="--fc:${N2.c};--fh:${N2.hl};--fbg:${N2.bg};--fg:${N2.grid}">
     <span class="itag">Présentation</span>
-    <h2><span class="hl">Bienvenue sur Révisions ecogest !</span></h2>
+    <h2><span class="hl">Bienvenue sur 1minecogest !</span></h2>
     <p class="ilead">Ton espace pour réviser le <span class="hl">management</span>, les <span class="hl">sciences de gestion</span>, l'<span class="hl">économie</span> et le <span class="hl">droit</span>, du lycée jusqu'aux études supérieures. Tout suit le <b>programme officiel</b>.</p>
     <div class="iboxes">
       <div class="ibox"><h3>Qui sommes-nous ?</h3><p>${esc(window.PRESENTATION || "Présentation de l'équipe à compléter.")}</p></div>
