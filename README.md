@@ -77,3 +77,12 @@ Sur GitHub, ce contrôle est lancé automatiquement à chaque envoi (onglet **Ac
 { s: "L'affirmation.", v: true, e: "La correction." }          // vrai / faux
 { id: 'f26', r: 'Vocabulaire', q: 'Recto', a: 'Verso' }        // flashcard (id unique dans le chapitre)
 ```
+
+## Verrouiller ou débloquer un chapitre
+Le fichier `js/publication.js` liste les chapitres visibles sur le site public :
+
+```js
+window.CHAPITRES_PUBLIES = ['t1c1', 't1c2'];
+```
+
+Un chapitre absent de la liste est verrouillé : il n'apparaît plus dans « Réviser » (la question du programme s'affiche « à venir ») et ses liens directs ramènent à « Réviser ». L'aperçu privé montre toujours tous les chapitres, avec un cadenas sur ceux qui sont verrouillés.

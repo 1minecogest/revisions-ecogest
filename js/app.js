@@ -4,7 +4,8 @@
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const CHS = window.CHAPITRES || [];
+const PUB = window.CHAPITRES_PUBLIES, ouvert = c => !PUB || PUB.includes(c.id);
+const CHS = (window.CHAPITRES || []).filter(c => window.APERCU || ouvert(c)); // chapitres verrouillés : seulement dans l'aperçu privé
 let installEvt = null; // proposition d'installation (Android / Chrome)
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab === 'accueil') render(); });
 const GEN = ['accueil', 'reviser', 'methode']; // onglets généraux (hors chapitre)
@@ -18,6 +19,7 @@ const store = {
 };
 function loadCh(id) {
   ch = CHS.find(c => c.id === id) || CHS[0];
+  if (!ch) return;
   sel0 = { niv: ch.niv, mat: ch.mat };
   prog = store.get('revstmg:' + ch.id) || {};
   prog.known = (prog.known || []).filter(id => ch.flash.some(f => f.id === id));
@@ -82,7 +84,7 @@ function vReviser() {
   const PR = window.PROGRAMMES || {}, nq = id => (PR[N.id + '/' + id] || []).reduce((t, th) => t + th.q.length, 0);
   const mats = N.matieres.map(m => { const n = chOf(N.id, m.id).length, q = nq(m.id); return `<button class="mat${sel0.mat === m.id ? ' on' : ''}" style="--c:${m.c}${m.ct ? ';--ct:' + m.ct : ''}${m.on ? ';--on:' + m.on : ''}" data-act="mat" data-id="${esc(m.id)}" aria-pressed="${sel0.mat === m.id}"><i${m.c2 ? ` style="background:linear-gradient(135deg,${m.c} 50%,${m.c2} 50%)"` : ''}>${esc(m.ico)}</i><span>${m.sous ? `<small class="msous">${esc(m.sous)}</small>` : ''}<b>${esc(m.nom)}</b><small>${n ? n + ' chapitre' + (n > 1 ? 's' : '') + ' prêt' + (n > 1 ? 's' : '') : 'Chapitres à venir'}${q ? ' · ' + q + ' questions au programme' : ''}</small></span></button>`; }).join('');
   const M = N.matieres.find(m => m.id === sel0.mat), L = M ? chOf(N.id, M.id) : [];
-  const card = c => { const p = pct(c); return `<button class="chc" data-act="chap" data-id="${esc(c.id)}"><small>${esc(c.court || c.theme)}</small><b>${esc(c.titre)}</b><span class="kmeter"><i style="width:${p}%"></i></span><small>${p} % des flashcards maîtrisées</small></button>`; };
+  const card = c => { const p = pct(c); return `<button class="chc" data-act="chap" data-id="${esc(c.id)}"><small>${esc(c.court || c.theme)}${ouvert(c) ? '' : ' · 🔒 verrouillé sur le site'}</small><b>${esc(c.titre)}</b><span class="kmeter"><i style="width:${p}%"></i></span><small>${p} % des flashcards maîtrisées</small></button>`; };
   let chs = `<p class="sub hint">Choisis une matière pour voir son programme et ses chapitres.</p>`;
   if (M) {
     const plan = PR[N.id + '/' + M.id] || [], seen = new Set();
@@ -287,7 +289,7 @@ function render() {
   $('#chapSub').textContent = tab === 'accueil' || tab === 'methode' || tab === 'reviser' ? '1minecogest' : ch.matiere + ' · ' + ch.court;
   fillSel();
   $('#tools').hidden = !picked; document.body.classList.toggle('nopick', !picked);
-  $('#chLab').innerHTML = `<small>${esc(ch.matiere)}</small><b>${esc(ch.titre)}</b>`;
+  $('#chLab').innerHTML = ch ? `<small>${esc(ch.matiere)}</small><b>${esc(ch.titre)}</b>` : '';
   document.querySelectorAll('.tabs a').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   const band = $('#band'); band.hidden = tab !== 'fiche';
   if (tab === 'fiche') { $('#bandTheme').textContent = ch.matiere + ' · ' + ch.theme; $('#bandTitle').textContent = ch.titre; $('#bandIntro').textContent = ch.intro; $('#kpis').innerHTML = kpis(); }
@@ -296,7 +298,7 @@ function render() {
   if (tab === 'visuel') VISUEL.draw(ch, domOf(ch));
   if (tab === 'methode') drawMethode();
 }
-function go(t) { if (!TABS[t]) t = 'accueil'; if (!GEN.includes(t)) picked = true; if (t !== tab) { tab = t; if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); render(); window.scrollTo(0, 0); } }
+function go(t) { if (!TABS[t]) t = 'accueil'; if (!ch && !GEN.includes(t)) t = 'reviser'; if (!GEN.includes(t)) picked = true; if (t !== tab) { tab = t; if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); render(); window.scrollTo(0, 0); } }
 
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
@@ -344,15 +346,16 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('hashchange', () => go(location.hash.slice(1)));
 const sel = $('#chapSel');
-function fillSel() { const L = CHS.filter(c => c.niv === ch.niv && c.mat === ch.mat); sel.innerHTML = L.map(c => `<option value="${esc(c.id)}">${esc(c.court)}</option>`).join(''); sel.value = ch.id; sel.hidden = GEN.includes(tab) || L.length < 2; }
+function fillSel() { if (!ch) { sel.hidden = true; return; } const L = CHS.filter(c => c.niv === ch.niv && c.mat === ch.mat); sel.innerHTML = L.map(c => `<option value="${esc(c.id)}">${esc(c.court)}</option>`).join(''); sel.value = ch.id; sel.hidden = GEN.includes(tab) || L.length < 2; }
 sel.addEventListener('change', () => { loadCh(sel.value); render(); });
 const ro = new ResizeObserver(() => { if (tab === 'carte') drawLinks(); });
 ro.observe(document.body);
 if (document.fonts) document.fonts.ready.then(() => { if (tab === 'carte') drawLinks(); });
 loadCh(store.get('revstmg:ch'));
-{ const v = store.get('revstmg:sel'); if (v && CAT.some(n => n.id === v.niv)) sel0 = v; else sel0 = { niv: ch.niv, mat: ch.mat }; }
-sel.value = ch.id;
+{ const v = store.get('revstmg:sel'); if (v && CAT.some(n => n.id === v.niv)) sel0 = v; else if (ch) sel0 = { niv: ch.niv, mat: ch.mat }; }
+if (ch) sel.value = ch.id;
 tab = TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'accueil';
+if (!ch && !GEN.includes(tab)) { tab = 'reviser'; history.replaceState(null, '', '#reviser'); }
 picked = !GEN.includes(tab);
 render();
 }
