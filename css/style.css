@@ -43,6 +43,11 @@ h3{font-size:18px;font-weight:600}
 .appbar h1{font-size:clamp(26px,3vw,34px);font-weight:700;color:color-mix(in srgb,var(--t) 70%,var(--ink))}
 .appbar small{display:block;font-size:13px;color:var(--mute);font-weight:700}
 .appbar select{margin-left:auto}
+.themebtn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--t) 30%,var(--line));background:var(--paper);color:var(--ink);font:700 14px "Atkinson Hyperlegible",sans-serif;cursor:pointer}
+.themebtn:hover{background:color-mix(in srgb,var(--t) 10%,var(--paper))}.themebtn:focus-visible{outline:2px solid var(--t);outline-offset:2px}
+.themebtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.appbar select:not([hidden])+.themebtn{margin-left:0}
+@media(max-width:520px){.themebtn span{display:none}.themebtn{padding:9px;order:1;margin-left:0}.appbar .wrap>div:first-child{flex:1 1 0}.appbar select{order:2;flex:1 1 100%;margin-left:0}}
 main{padding-block:26px 64px}
 .band{padding-top:24px;padding-bottom:22px;background:linear-gradient(115deg,light-dark(#efe7ff,#2a2145),light-dark(#ffe3f0,#3a1d33) 50%,light-dark(#fff4cc,#383018));border-bottom:1px solid var(--line)}
 .band[hidden]{display:none}

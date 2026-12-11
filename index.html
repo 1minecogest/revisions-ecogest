@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<script>/* thème choisi (auto, clair, sombre) appliqué avant l'affichage */try{var t=JSON.parse(localStorage.getItem("revstmg:theme"));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body data-tab="accueil">
 <div class="app">
@@ -37,7 +38,7 @@
   <div class="railfoot"><span>Ta progression est gardée sur cet appareil.</span></div>
 </aside>
 <div class="screen">
-  <header class="appbar pad"><div class="wrap"><div><small id="chapSub">1minecogest</small><h1 id="screenTitle">Accueil</h1></div><select id="chapSel" aria-label="Chapitre"></select></div></header>
+  <header class="appbar pad"><div class="wrap"><div><small id="chapSub">1minecogest</small><h1 id="screenTitle">Accueil</h1></div><select id="chapSel" aria-label="Chapitre"></select><button type="button" id="themeBtn" class="themebtn"></button></div></header>
   <section class="band pad" id="band"><div class="wrap">
     <span class="sub" id="bandTheme"></span>
     <h2 id="bandTitle"></h2>

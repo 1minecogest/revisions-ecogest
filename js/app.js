@@ -344,6 +344,24 @@ document.addEventListener('keydown', e => {
     else if (k === 'enter' && qz.ans[qz.i] != null && e.target.id !== 'qnext') { e.preventDefault(); next(); }
   }
 });
+/* Bouton de thème : Auto (réglage de l'appareil) → Clair → Sombre */
+const THEMES = {
+  auto: ['Auto', '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>', 'Thème automatique (comme l’appareil). Cliquer pour passer en clair'],
+  light: ['Clair', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', 'Thème clair. Cliquer pour passer en sombre'],
+  dark: ['Sombre', '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', 'Thème sombre. Cliquer pour revenir en automatique']
+};
+function setTheme(t) {
+  if (!THEMES[t]) t = 'auto';
+  const r = document.documentElement; if (t === 'auto') delete r.dataset.theme; else r.dataset.theme = t;
+  const [lab, ic, tip] = THEMES[t], b = $('#themeBtn');
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${lab}</span>`; b.title = tip; b.setAttribute('aria-label', tip);
+  const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#16121e' : '#fbf9f6';
+  store.set('revstmg:theme', t);
+}
+$('#themeBtn').addEventListener('click', () => { const k = Object.keys(THEMES); setTheme(k[(k.indexOf(store.get('revstmg:theme') || 'auto') + 1) % k.length]); if (tab === 'carte') drawLinks(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTheme(store.get('revstmg:theme')));
+setTheme(store.get('revstmg:theme'));
 window.addEventListener('hashchange', () => go(location.hash.slice(1)));
 const sel = $('#chapSel');
 function fillSel() { if (!ch) { sel.hidden = true; return; } const L = CHS.filter(c => c.niv === ch.niv && c.mat === ch.mat); sel.innerHTML = L.map(c => `<option value="${esc(c.id)}">${esc(c.court)}</option>`).join(''); sel.value = ch.id; sel.hidden = GEN.includes(tab) || L.length < 2; }
