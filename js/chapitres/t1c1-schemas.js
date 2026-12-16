@@ -28,21 +28,21 @@ window.SCHEMAS.t1c1 = ch => {
 
   <figure class="fig panel"><h2>Le cadre juridique : avant, pendant et toute la vie</h2>
     <div class="cj">
-      <div class="cjc" style="--c:#3b82f6"><h3>1. Avant la création</h3><ul><li>Rédiger les <b>statuts</b></li><li>Acte juridique <b>obligatoire</b> qui fixe les règles de fonctionnement</li></ul></div>
-      <div class="cjc" style="--c:#8b5cf6"><h3>2. À la création</h3><ul><li><b>Immatriculation</b> au guichet unique de l'INPI</li><li>Inscription au <b>RCS</b> (registre du commerce et des sociétés) pour les entreprises</li></ul></div>
+      <div class="cjc" style="--c:#3b82f6"><h3>1. Avant la création</h3><ul><li>Écrire les <b>statuts</b></li><li>Document <b>obligatoire</b> qui pose les règles du jeu</li></ul></div>
+      <div class="cjc" style="--c:#8b5cf6"><h3>2. À la création</h3><ul><li><b>Immatriculation</b> par le guichet unique de l'INPI</li><li>Inscription au <b>RCS</b> (registre du commerce et des sociétés) pour les entreprises</li></ul></div>
       <div class="cjc" style="--c:#1fae6a"><h3>3. Toute sa vie</h3><ul><li>Elle a des <b>droits</b> et des <b>obligations</b> propres</li><li>Reconnaissance légale</li></ul></div>
     </div>
     <div class="bal">
-      <div class="ob"><b>Obligations</b><ul><li>comptables</li><li>fiscales</li><li>sociales…</li><li>sanctions si manquement</li></ul></div>
+      <div class="ob"><b>Obligations</b><ul><li>comptables</li><li>fiscales</li><li>sociales…</li><li>sinon : sanctions</li></ul></div>
       <div class="eq" aria-label="en échange">⇄</div>
-      <div class="co"><b>Contreparties</b><ul><li>protection juridique (pratiques déloyales, propriété intellectuelle)</li><li>crédibilité sur son marché</li><li>stabilité opérationnelle</li></ul></div>
+      <div class="co"><b>Contreparties</b><ul><li>protection du droit (concurrence déloyale, inventions et créations)</li><li>confiance des partenaires</li><li>fonctionnement stable</li></ul></div>
     </div>
-    <figcaption>Le cadre juridique est un échange : l'organisation respecte des obligations et reçoit en retour protection, crédibilité et stabilité.</figcaption></figure>
+    <figcaption>Le cadre juridique est un échange : l'organisation respecte des obligations et reçoit en retour protection, confiance et stabilité.</figcaption></figure>
 
   <figure class="fig panel"><h2>Les 3 familles de formes juridiques</h2>
     <div class="cj">
       <div class="cjc" style="--c:#e8467f"><h3>Entreprises</h3><ul><li>SARL</li><li>SAS</li><li>SA…</li></ul></div>
-      <div class="cjc" style="--c:#3b82f6"><h3>Organisations publiques</h3><ul><li>Établissements publics administratifs (EPA)</li><li>Communes…</li></ul></div>
+      <div class="cjc" style="--c:#3b82f6"><h3>Organisations publiques</h3><ul><li>Communes</li><li>Établissements publics…</li></ul></div>
       <div class="cjc" style="--c:#f08a24"><h3>Organisations de la société civile</h3><ul><li>Associations</li><li>Syndicats…</li></ul></div>
     </div></figure>
 
@@ -52,10 +52,10 @@ window.SCHEMAS.t1c1 = ch => {
         <path d="M230 58V96M85 96H375M85 96V140M230 96V140M375 96V140" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="2.5"/>
         ${box(155, 14, 150, 'Direction', '#1fae6a')}${box(20, 140, 130, 'Production', '#3b82f6')}${box(165, 140, 130, 'Commercial', '#e8467f')}${box(310, 140, 130, 'Administratif', '#f08a24')}
       </svg>
-      <ul class="roles"><li><b>Décider</b> : règles de prise de décision et distribution du pouvoir (chaînes d'autorité claires = pas de contradictions)</li><li><b>Répartir</b> les tâches et les responsabilités</li><li><b>Communiquer</b> : faire circuler l'information pour diriger, motiver, communiquer</li></ul>
+      <ul class="roles"><li><b>Décider</b> : qui décide, qui a autorité sur qui (pas d'ordres contradictoires)</li><li><b>Partager</b> les tâches et les responsabilités</li><li><b>Communiquer</b> : faire circuler l'information pour diriger, motiver, communiquer</li></ul>
     </div>
-    <figcaption>Exemple d'organigramme (fictif). La structure est souvent hiérarchisée ; elle est définie par le management et par les actions de chaque membre.</figcaption></figure>
+    <figcaption>Exemple d'organigramme (fictif). La structure est souvent hiérarchisée ; les dirigeants la dessinent, chaque membre la façonne aussi.</figcaption></figure>
 
-  <figure class="fig panel"><h2>Les ressources de l'organisation</h2><p class="sub" style="margin:0">Limitées et différentes selon l'organisation. Les ressources technologiques sont <b>à l'intérieur</b> des ressources immatérielles.</p>
+  <figure class="fig panel"><h2>Les ressources de l'organisation</h2><p class="sub" style="margin:0">Limitées, et différentes d'une organisation à l'autre. Les ressources technologiques sont <b>à l'intérieur</b> des ressources immatérielles.</p>
     <div class="rbox">${rb(R['Humaines'])}${rb(R['Financières'])}${rb(R['Matérielles'])}${rb(R['Immatérielles'], rb(R['Technologiques']))}</div></figure>`;
 };
