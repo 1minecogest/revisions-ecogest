@@ -5,6 +5,8 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const PUB = window.CHAPITRES_PUBLIES, ouvert = c => !PUB || PUB.includes(c.id);
+const PUBM = window.METHODES_PUBLIEES, ouvertM = f => !PUBM || PUBM.includes(f.id);
+const FICHES = (window.METHODO || []).filter(f => window.APERCU || ouvertM(f)); // fiches méthode verrouillées : seulement dans l'aperçu privé
 const CHS = (window.CHAPITRES || []).filter(c => window.APERCU || ouvert(c)); // chapitres verrouillés : seulement dans l'aperçu privé
 let installEvt = null; // proposition d'installation (Android / Chrome)
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab === 'accueil') render(); });
@@ -107,8 +109,8 @@ const MSUB = { synth: 'Fiche synthétique', detail: 'Méthode détaillée', exem
 /* une fiche méthode vue comme un « chapitre » pour le dessin de la fiche synthétique */
 function mChap(f) { return { id: 'm-' + f.id, methode: true, titre: f.titre, matiere: 'Méthodologie', visuel: f.visuel }; }
 function vMethode() {
-  const F = window.METHODO || [];
-  if (!F.length) return `<div class="empty"><h2>Aucune fiche outil pour l'instant</h2></div>`;
+  const F = FICHES;
+  if (!F.length) return `<div class="empty"><h2>Les fiches méthode arrivent bientôt</h2></div>`;
   return `<p class="sub" style="margin:0 0 14px">Les méthodes pour réussir les exercices. Ouvre une fiche pour voir sa version synthétique ou détaillée.</p>
   <div class="macc">${F.map(f => {
     const open = !!mOpen[f.id], sub = mSub[f.id] || 'synth';
@@ -122,7 +124,7 @@ function vMethode() {
   }).join('')}</div>`;
 }
 function drawMethode() {
-  (window.METHODO || []).forEach(f => { if (mOpen[f.id] && (mSub[f.id] || 'synth') === 'synth' && f.visuel) VISUEL.draw(mChap(f), (window.DOMAINES || {}).neutre, 'mv-' + f.id + '-'); });
+  FICHES.forEach(f => { if (mOpen[f.id] && (mSub[f.id] || 'synth') === 'synth' && f.visuel) VISUEL.draw(mChap(f), (window.DOMAINES || {}).neutre, 'mv-' + f.id + '-'); });
 }
 /* grille de caractérisation (cellules fusionnables) */
 function mTableau(f) {
